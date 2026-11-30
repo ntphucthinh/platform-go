@@ -1,6 +1,7 @@
 #!/bin/bash
 # Quản lý tiến trình Go Backend & Tự động hồi sinh (Auto-restart)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="${SCRIPT_DIR}/service.sh"
 cd "$SCRIPT_DIR" || exit 1
 
 ACTION="${1:-restart}"
@@ -11,7 +12,7 @@ case "$ACTION" in
         # Tiến trình giám sát ngầm: chạy ./server và tự động restart nếu bị tắt đột ngột
         echo "[$(date '+%Y-%m-%d %H:%M:%S')] [SUPERVISOR] Khởi động supervisor..." >> app.log
         while true; do
-            if ! pgrep -f "./server" > /dev/null 2>&1; then
+            if ! pgrep -x "server" > /dev/null 2>&1; then
                 echo "[$(date '+%Y-%m-%d %H:%M:%S')] [SUPERVISOR] Khởi chạy ./server..." >> app.log
                 ./server >> app.log 2>&1
                 EXIT_CODE=$?
@@ -22,16 +23,16 @@ case "$ACTION" in
         ;;
 
     start)
-        if pgrep -f "./server" > /dev/null 2>&1; then
-            echo "===> [Server] ./server đã đang chạy với PID: $(pgrep -f "./server" | head -n 1)"
+        if pgrep -x "server" > /dev/null 2>&1; then
+            echo "===> [Server] ./server đã đang chạy với PID: $(pgrep -x "server" | tr '\n' ' ')"
             exit 0
         fi
         echo "===> [Server] Đang khởi chạy supervisor trong background..."
-        chmod +x ./server service.sh 2>/dev/null || true
-        nohup bash "$0" run-loop > /dev/null 2>&1 &
+        chmod +x ./server "${SCRIPT_PATH}" 2>/dev/null || true
+        nohup /bin/bash "${SCRIPT_PATH}" run-loop > /dev/null 2>&1 &
         SUPERVISOR_PID=$!
         sleep 2
-        SERVER_PID=$(pgrep -f "./server" | head -n 1)
+        SERVER_PID=$(pgrep -x "server" | head -n 1)
         echo "===> [Server] Supervisor PID: ${SUPERVISOR_PID}"
         echo "===> [Server] Go Server PID: ${SERVER_PID}"
         echo "===> [Server] Khởi động thành công! Cơ chế tự phục hồi đã sẵn sàng."
@@ -39,8 +40,9 @@ case "$ACTION" in
 
     stop)
         echo "===> [Server] Đang dừng supervisor và server..."
-        pkill -9 -f "run-loop" || true
-        pkill -9 -f "./server" || true
+        pkill -9 -f "${SCRIPT_PATH} run-loop" 2>/dev/null || true
+        pkill -9 -f "service.sh run-loop" 2>/dev/null || true
+        pkill -9 -x "server" 2>/dev/null || true
         sleep 2
         killall -9 server 2>/dev/null || true
         echo "===> [Server] Đã dừng toàn bộ tiến trình."
@@ -48,18 +50,19 @@ case "$ACTION" in
 
     restart)
         echo "===> [Server] Đang dừng supervisor và server cũ..."
-        pkill -9 -f "run-loop" || true
-        pkill -9 -f "./server" || true
+        pkill -9 -f "${SCRIPT_PATH} run-loop" 2>/dev/null || true
+        pkill -9 -f "service.sh run-loop" 2>/dev/null || true
+        pkill -9 -x "server" 2>/dev/null || true
         sleep 2
         killall -9 server 2>/dev/null || true
         sleep 1
 
         echo "===> [Server] Đang khởi chạy supervisor mới trong background..."
-        chmod +x ./server service.sh 2>/dev/null || true
-        nohup bash "$0" run-loop > /dev/null 2>&1 &
+        chmod +x ./server "${SCRIPT_PATH}" 2>/dev/null || true
+        nohup /bin/bash "${SCRIPT_PATH}" run-loop > /dev/null 2>&1 &
         SUPERVISOR_PID=$!
         sleep 2
-        SERVER_PID=$(pgrep -f "./server" | head -n 1)
+        SERVER_PID=$(pgrep -x "server" | head -n 1)
         echo "===> [Server] Supervisor PID: ${SUPERVISOR_PID}"
         echo "===> [Server] Go Server PID: ${SERVER_PID}"
         echo "===> [Server] Server đã restart thành công và tự động hồi sinh khi bị crash!"
@@ -68,8 +71,11 @@ case "$ACTION" in
 
     status)
         echo "=== Trạng thái Backend ==="
-        if pgrep -f "./server" > /dev/null 2>&1; then
-            echo "[OK] ./server đang chạy với PID: $(pgrep -f "./server" | tr '\n' ' ')"
+        PORT=$(grep -E '^PORT=' .env 2>/dev/null | cut -d '=' -f2- | tr -d ' "\r\n')
+        [ -z "$PORT" ] && PORT="8080"
+
+        if pgrep -x "server" > /dev/null 2>&1; then
+            echo "[OK] ./server đang chạy với PID: $(pgrep -x "server" | tr '\n' ' ')"
         else
             echo "[STOPPED] ./server không chạy!"
         fi
@@ -78,6 +84,14 @@ case "$ACTION" in
             echo "[OK] Supervisor đang chạy với PID: $(pgrep -f "service.sh run-loop" | tr '\n' ' ')"
         else
             echo "[WARN] Supervisor không chạy!"
+        fi
+
+        # Kiểm tra phản hồi thực tế từ API /health
+        HEALTH_CODE=$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://[::1]:${PORT}/health" 2>/dev/null || curl -s -m 3 -o /dev/null -w "%{http_code}" "http://127.0.0.1:${PORT}/health" 2>/dev/null)
+        if [ "$HEALTH_CODE" = "200" ]; then
+            echo "[OK] API /health hoạt động tốt (HTTP 200)"
+        else
+            echo "[FAIL] API /health không phản hồi bình thường (HTTP: ${HEALTH_CODE:-failed})"
         fi
         ;;
 
@@ -129,10 +143,32 @@ case "$ACTION" in
         ;;
 
     check)
-        # Dành cho cron job: nếu server chưa chạy thì tự gọi restart
+        # Dành cho Cron Job: kiểm tra tiến trình và gọi thử endpoint /health
+        PORT=$(grep -E '^PORT=' .env 2>/dev/null | cut -d '=' -f2- | tr -d ' "\r\n')
+        [ -z "$PORT" ] && PORT="8080"
+
+        # 1. Kiểm tra nếu tiến trình ./server chưa chạy -> restart ngay
         if ! pgrep -f "./server" > /dev/null 2>&1; then
-            echo "[$(date '+%Y-%m-%d %H:%M:%S')] [WATCHDOG] Server chưa chạy. Đang tự động kích hoạt..." >> app.log
+            echo "[$(date '+%Y-%m-%d %H:%M:%S')] [WATCHDOG] Tiến trình ./server chưa chạy. Đang tự động kích hoạt..." >> app.log
+            echo "===> [WATCHDOG] ./server chưa chạy. Đang khởi động lại..."
             bash "$0" restart >> app.log 2>&1
+            exit 0
+        fi
+
+        # 2. Kiểm tra endpoint API /health thực tế (timeout 5s)
+        # Thử IPv6 loopback [::1] trước, sau đó fallback IPv4 127.0.0.1
+        HEALTH_CODE=$(curl -s -m 5 -o /dev/null -w "%{http_code}" "http://[::1]:${PORT}/health" 2>/dev/null)
+        if [ "$HEALTH_CODE" != "200" ]; then
+            HEALTH_CODE=$(curl -s -m 5 -o /dev/null -w "%{http_code}" "http://127.0.0.1:${PORT}/health" 2>/dev/null)
+        fi
+
+        # 3. Nếu /health trả về khác 200 hoặc bị treo/timeout -> Tự động restart
+        if [ "$HEALTH_CODE" != "200" ]; then
+            echo "[$(date '+%Y-%m-%d %H:%M:%S')] [WATCHDOG] CẢNH BÁO: API /health thất bại hoặc bị treo (HTTP Code: ${HEALTH_CODE:-timeout/error}). Đang tự động restart server..." >> app.log
+            echo "===> [WATCHDOG] API /health thất bại (HTTP: ${HEALTH_CODE:-timeout/error}). Đang restart server..."
+            bash "$0" restart >> app.log 2>&1
+        else
+            echo "===> [WATCHDOG] Server và API /health đang hoạt động tốt (HTTP 200)."
         fi
         ;;
 
