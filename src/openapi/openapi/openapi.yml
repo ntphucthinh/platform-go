@@ -25,8 +25,14 @@ tags:
     description: Generic media upload management
   - name: selection
     description: Related to pull-down data
+  - name: health
+    description: Health check endpoint
 
 paths:
+  # Health
+  /health:
+    $ref: "./paths/health.yml"
+
   # Auth
   /auth/login:
     $ref: "./paths/auth.yml#/~1login"
@@ -84,6 +90,8 @@ components:
       name: refresh_token
       description: Refresh JWT stored in an HttpOnly cookie.
   schemas:
+    HealthResponse:
+      $ref: "./components/schemas/health.yml#/HealthResponse"
     User:
       $ref: "./components/schemas/user.yml#/User"
     CreateUser:

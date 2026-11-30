@@ -95,6 +95,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		controller.NewSelectionController,
 		controller.NewItineraryController,
 		controller.NewUploadController,
+		controller.NewHealthController,
 		controller.NewServerController,
 		wire.Struct(new(Application), "*"),
 	)

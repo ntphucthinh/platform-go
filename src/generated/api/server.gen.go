@@ -25,6 +25,9 @@ type ServerInterface interface {
 	// Refresh authentication cookies
 	// (POST /auth/refresh)
 	Refresh(c *gin.Context)
+	// Health check
+	// (GET /health)
+	HealthCheck(c *gin.Context)
 	// Get homestay list
 	// (GET /homestays)
 	FetchHomestays(c *gin.Context, params FetchHomestaysParams)
@@ -170,6 +173,19 @@ func (siw *ServerInterfaceWrapper) Refresh(c *gin.Context) {
 	}
 
 	siw.Handler.Refresh(c)
+}
+
+// HealthCheck operation middleware
+func (siw *ServerInterfaceWrapper) HealthCheck(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.HealthCheck(c)
 }
 
 // FetchHomestays operation middleware
@@ -873,6 +889,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/auth/logout", wrapper.Logout)
 	router.GET(options.BaseURL+"/auth/me", wrapper.Me)
 	router.POST(options.BaseURL+"/auth/refresh", wrapper.Refresh)
+	router.GET(options.BaseURL+"/health", wrapper.HealthCheck)
 	router.GET(options.BaseURL+"/homestays", wrapper.FetchHomestays)
 	router.POST(options.BaseURL+"/homestays", wrapper.CreateHomestay)
 	router.DELETE(options.BaseURL+"/homestays/:homestayID", wrapper.DeleteHomestay)

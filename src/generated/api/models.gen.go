@@ -546,6 +546,11 @@ type FetchTravelMemoryByIDResponseDataLocation struct {
 	LocationName string `json:"locationName"`
 }
 
+// HealthResponse defines model for HealthResponse.
+type HealthResponse struct {
+	Health bool `json:"health"`
+}
+
 // HomestayImageInput defines model for HomestayImageInput.
 type HomestayImageInput struct {
 	// ImagePath Path returned by `POST /uploads`.

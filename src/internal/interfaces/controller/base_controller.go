@@ -19,6 +19,7 @@ type ServerController struct {
 	uploadController         *UploadController
 	selectionController      SelectionController
 	itineraryController      ItineraryController
+	healthController         HealthController
 }
 
 func NewServerController(
@@ -30,6 +31,7 @@ func NewServerController(
 	uploadController *UploadController,
 	selectionController SelectionController,
 	itineraryController ItineraryController,
+	healthController HealthController,
 ) *ServerController {
 	return &ServerController{
 		userController:           userController,
@@ -40,6 +42,7 @@ func NewServerController(
 		uploadController:         uploadController,
 		selectionController:      selectionController,
 		itineraryController:      itineraryController,
+		healthController:         healthController,
 	}
 }
 
@@ -254,3 +257,14 @@ func (con *ServerController) UpdateItinerary(c *gin.Context, itineraryID int64) 
 func (con *ServerController) DeleteItinerary(c *gin.Context, itineraryID int64) {
 	con.itineraryController.DeleteItinerary(c, itineraryID)
 }
+
+// -----------------------------------------------------------------------------
+// Health APIs (HealthController)
+// -----------------------------------------------------------------------------
+
+// HealthCheck handles system health check.
+// (GET /health)
+func (con *ServerController) HealthCheck(c *gin.Context) {
+	con.healthController.HealthCheck(c)
+}
+

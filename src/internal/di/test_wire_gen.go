@@ -71,6 +71,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	updateItineraryUseCase := usecase5.NewUpdateItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
+	healthController := controller.NewHealthController()
 	testHandlerSet := &TestHandlerSet{
 		Handler:               userController,
 		HomestayHandler:       homestayController,
@@ -78,6 +79,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		TravelMemoryHandler:   travelMemoryController,
 		SelectionHandler:      selectionController,
 		ItineraryHandler:      itineraryController,
+		HealthHandler:         healthController,
 		DB:                    db,
 	}
 	return testHandlerSet, nil
@@ -92,5 +94,6 @@ type TestHandlerSet struct {
 	TravelMemoryHandler   controller.TravelMemoryController
 	SelectionHandler      controller.SelectionController
 	ItineraryHandler      controller.ItineraryController
+	HealthHandler         controller.HealthController
 	DB                    *gorm.DB
 }

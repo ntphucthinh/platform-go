@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -14,8 +13,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	api "platform-go/generated/api"
 	"platform-go/db/seed/seeder"
+	api "platform-go/generated/api"
 	"platform-go/internal/di"
 	"platform-go/internal/infrastructure/repository"
 	"platform-go/internal/infrastructure/security"
@@ -123,7 +122,6 @@ func main() {
 	r.Use(middleware.JWTAuth(application.AuthUsecase))
 	r.Use(middleware.CSRFProtection())
 
-	r.GET("/health", func(c *gin.Context) { c.Status(http.StatusNoContent) })
 	// Register generated routes to the gin router
 	api.RegisterHandlers(r, application.Controller)
 	// Keep the former unprefixed endpoints available while clients migrate to /auth/*.

@@ -32,6 +32,7 @@ type TestHandlerSet struct {
 	TravelMemoryHandler   controller.TravelMemoryController
 	SelectionHandler      controller.SelectionController
 	ItineraryHandler      controller.ItineraryController
+	HealthHandler         controller.HealthController
 	DB                    *gorm.DB
 }
 
@@ -90,6 +91,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		controller.NewTravelMemoryController,
 		controller.NewSelectionController,
 		controller.NewItineraryController,
+		controller.NewHealthController,
 		wire.Struct(new(TestHandlerSet), "*"),
 	)
 	return nil, nil

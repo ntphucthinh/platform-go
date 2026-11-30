@@ -1,0 +1,7 @@
+HealthResponse:
+  type: object
+  required:
+    - health
+  properties:
+    health:
+      type: boolean

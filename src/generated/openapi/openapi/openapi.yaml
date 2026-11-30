@@ -25,7 +25,22 @@ tags:
   name: uploads
 - description: Related to pull-down data
   name: selection
+- description: Health check endpoint
+  name: health
 paths:
+  /health:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+          description: Service is healthy
+      summary: Health check
+      tags:
+      - health
   /auth/login:
     post:
       operationId: login
@@ -868,6 +883,15 @@ components:
             $ref: "#/components/schemas/MessageErrorResponse"
       description: Internal Server Error
   schemas:
+    HealthResponse:
+      example:
+        health: true
+      properties:
+        health:
+          type: boolean
+      required:
+      - health
+      type: object
     User:
       example:
         id: 0
