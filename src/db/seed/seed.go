@@ -98,5 +98,10 @@ func main() {
 	itineraryDays := seeder.CreateItineraryDays(schemaDB, itineraries)
 	seeder.CreateItineraryActivities(schemaDB, itineraryDays)
 
+	//Finance
+	financeMembers := seeder.CreateFinanceMembers(schemaDB)
+	seeder.CreateFinanceBudgets(schemaDB, financeMembers)
+	seeder.CreateFinanceTransactions(schemaDB, financeMembers)
+
 	fmt.Println("Seeding completed successfully.")
 }

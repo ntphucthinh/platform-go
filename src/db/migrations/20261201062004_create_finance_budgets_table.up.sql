@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS finance_budgets (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    member_id BIGINT NOT NULL,
+    budget_month DATE NOT NULL, -- YYYY-MM
+    monthly_limit BIGINT UNSIGNED NOT NULL,
+    note VARCHAR(500) NULL DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL DEFAULT NULL,
+
+    KEY idx_finance_budgets_member_id (member_id)
+
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;

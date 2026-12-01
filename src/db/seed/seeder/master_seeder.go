@@ -31,6 +31,15 @@ var MasterDataTables = []MasterTable{
 			return nil
 		},
 	},
+	{
+		Name:        "finance_members",
+		Description: "Master data for finance members (Hảo, Thịnh)",
+		Seeder: func(db repository.DBInterface) error {
+			members := CreateFinanceMembers(db)
+			log.Printf("[MASTER DATA] 'finance_members': %d records ready.", len(members))
+			return nil
+		},
+	},
 	// Ví dụ sau này có thêm bảng master data mới, chỉ cần thêm 1 entry như sau:
 	// {
 	// 	Name:        "locations",
