@@ -19,6 +19,7 @@ type ServerController struct {
 	uploadController         *UploadController
 	selectionController      SelectionController
 	itineraryController      ItineraryController
+	financeController        FinanceController
 	healthController         HealthController
 }
 
@@ -31,6 +32,7 @@ func NewServerController(
 	uploadController *UploadController,
 	selectionController SelectionController,
 	itineraryController ItineraryController,
+	financeController FinanceController,
 	healthController HealthController,
 ) *ServerController {
 	return &ServerController{
@@ -42,6 +44,7 @@ func NewServerController(
 		uploadController:         uploadController,
 		selectionController:      selectionController,
 		itineraryController:      itineraryController,
+		financeController:        financeController,
 		healthController:         healthController,
 	}
 }
@@ -262,6 +265,16 @@ func (con *ServerController) UpdateItinerary(c *gin.Context, itineraryID int64) 
 // (DELETE /itineraries/{itineraryID})
 func (con *ServerController) DeleteItinerary(c *gin.Context, itineraryID int64) {
 	con.itineraryController.DeleteItinerary(c, itineraryID)
+}
+
+// -----------------------------------------------------------------------------
+// Finance APIs (FinanceController)
+// -----------------------------------------------------------------------------
+
+// FetchFinanceTransactions retrieves monthly transaction stats and daily grouped transactions.
+// (GET /finance/transactions)
+func (con *ServerController) FetchFinanceTransactions(c *gin.Context, params api.FetchFinanceTransactionsParams) {
+	con.financeController.FetchFinanceTransactions(c, params)
 }
 
 // -----------------------------------------------------------------------------

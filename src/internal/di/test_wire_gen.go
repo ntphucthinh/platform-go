@@ -12,6 +12,7 @@ import (
 	"platform-go/internal/infrastructure/repository"
 	"platform-go/internal/interfaces/controller"
 	"platform-go/internal/usecases"
+	usecase6 "platform-go/internal/usecases/finance/usecase"
 	"platform-go/internal/usecases/homestays/usecase"
 	usecase5 "platform-go/internal/usecases/itineraries/usecase"
 	usecase4 "platform-go/internal/usecases/selections/usecase"
@@ -72,6 +73,9 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	updateItineraryUseCase := usecase5.NewUpdateItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
+	financeQueryService := queryservice.NewFinanceQueryService(db)
+	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
+	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase)
 	healthController := controller.NewHealthController()
 	testHandlerSet := &TestHandlerSet{
 		Handler:               userController,
@@ -80,6 +84,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		TravelMemoryHandler:   travelMemoryController,
 		SelectionHandler:      selectionController,
 		ItineraryHandler:      itineraryController,
+		FinanceHandler:        financeController,
 		HealthHandler:         healthController,
 		DB:                    db,
 	}
@@ -95,6 +100,7 @@ type TestHandlerSet struct {
 	TravelMemoryHandler   controller.TravelMemoryController
 	SelectionHandler      controller.SelectionController
 	ItineraryHandler      controller.ItineraryController
+	FinanceHandler        controller.FinanceController
 	HealthHandler         controller.HealthController
 	DB                    *gorm.DB
 }

@@ -25,6 +25,8 @@ tags:
     description: Generic media upload management
   - name: selection
     description: Related to pull-down data
+  - name: finance
+    description: Personal finance management
   - name: health
     description: Health check endpoint
 
@@ -74,6 +76,10 @@ paths:
     $ref: "./paths/selections/travel_themes.yml"
   /selections/finance-members:
     $ref: "./paths/selections/finance_members.yml"
+
+  # Finance
+  /finance/transactions:
+    $ref: "./paths/finance/transactions/index.yml"
 
   # Upload file
   /uploads:
@@ -144,6 +150,12 @@ components:
       $ref: "./components/schemas/selections/travel_themes.yml#/SelectionTravelThemeResponse"
     SelectionFinanceMemberResponse:
       $ref: "./components/schemas/selections/finance_members.yml#/SelectionFinanceMemberResponse"
+    FinanceTransactionType:
+      $ref: "./components/schemas/enum/finance_transaction_type.yml#/FinanceTransactionType"
+    FinanceTransactionCategory:
+      $ref: "./components/schemas/enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+    FetchFinanceTransactionsResponse:
+      $ref: "./components/schemas/finance/transactions/index.yml#/FetchFinanceTransactionsResponse"
     MessageOnlyResponse:
       $ref: "./components/schemas/common/message.yml#/MessageOnlyResponse"
     ValidationErrorResponse:

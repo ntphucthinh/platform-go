@@ -13,6 +13,8 @@ import (
 	"platform-go/internal/infrastructure/security"
 	"platform-go/internal/interfaces/controller"
 	"platform-go/internal/usecases"
+	financequeryservice "platform-go/internal/usecases/finance/queryservice"
+	financeusecase "platform-go/internal/usecases/finance/usecase"
 	homestayqueryservice "platform-go/internal/usecases/homestays/queryservice"
 	homestayusecase "platform-go/internal/usecases/homestays/usecase"
 	itineraryqueryservice "platform-go/internal/usecases/itineraries/queryservice"
@@ -55,6 +57,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		queryservice.NewTravelMemoryQueryService,
 		queryservice.NewSelectionQueryService,
 		queryservice.NewItineraryQueryService,
+		queryservice.NewFinanceQueryService,
 		cloudinary.NewClient,
 		wire.Bind(new(uploads.AssetClient), new(*cloudinary.Client)),
 		wire.Bind(new(homestayqueryservice.HomestayQueryService), new(*queryservice.HomestayQueryService)),
@@ -62,6 +65,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		wire.Bind(new(travelmemoryqueryservice.TravelMemoryQueryService), new(*queryservice.TravelMemoryQueryService)),
 		wire.Bind(new(selectionqueryservice.SelectionQueryService), new(*queryservice.SelectionQueryService)),
 		wire.Bind(new(itineraryqueryservice.ItineraryQueryService), new(*queryservice.ItineraryQueryService)),
+		wire.Bind(new(financequeryservice.FinanceQueryService), new(*queryservice.FinanceQueryService)),
 		usecases.NewUserUsecase,
 		usecases.NewAuthUsecase,
 		uploads.NewUseCase,
@@ -88,6 +92,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		itineraryusecase.NewCreateItineraryUseCase,
 		itineraryusecase.NewUpdateItineraryUseCase,
 		itineraryusecase.NewDeleteItineraryUseCase,
+		financeusecase.NewFetchFinanceTransactionsUseCase,
 		controller.NewUserController,
 		controller.NewAuthController,
 		controller.NewHomestayController,
@@ -95,6 +100,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		controller.NewTravelMemoryController,
 		controller.NewSelectionController,
 		controller.NewItineraryController,
+		controller.NewFinanceController,
 		controller.NewUploadController,
 		controller.NewHealthController,
 		controller.NewServerController,

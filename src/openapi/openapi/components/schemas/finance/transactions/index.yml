@@ -1,0 +1,92 @@
+FetchFinanceTransactionsResponse:
+  type: object
+  properties:
+    data:
+      type: object
+      properties:
+        selectedMonth:
+          type: string
+          description: "Selected month in YYYY-MM format"
+          example: "2026-11"
+        monthlyStats:
+          type: object
+          properties:
+            totalExpense:
+              type: integer
+              format: int64
+              description: "Total expense amount in the selected month"
+              example: 145000
+            totalIncome:
+              type: integer
+              format: int64
+              description: "Total income amount in the selected month"
+              example: 500000
+          required:
+            - totalExpense
+            - totalIncome
+        calendarData:
+          type: object
+          description: "Daily grouped transactions keyed by date (YYYY-MM-DD)"
+          additionalProperties:
+            type: object
+            properties:
+              summary:
+                type: object
+                properties:
+                  expenseAmount:
+                    type: integer
+                    format: int64
+                    description: "Total expense amount for the day"
+                    example: 100000
+                  incomeAmount:
+                    type: integer
+                    format: int64
+                    description: "Total income amount for the day"
+                    example: 0
+                  transactionCount:
+                    type: integer
+                    description: "Number of transactions for the day"
+                    example: 2
+                required:
+                  - expenseAmount
+                  - incomeAmount
+                  - transactionCount
+              transactions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                      description: "Transaction ID"
+                      example: 101
+                    type:
+                      $ref: "../../enum/finance_transaction_type.yml#/FinanceTransactionType"
+                    amount:
+                      type: integer
+                      format: int64
+                      description: "Transaction amount in VND"
+                      example: 45000
+                    category:
+                      $ref: "../../enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+                    note:
+                      type: string
+                      nullable: true
+                      description: "Transaction note"
+                      example: "Cà phê muối cùng đồng nghiệp"
+                  required:
+                    - id
+                    - type
+                    - amount
+                    - category
+                    - note
+            required:
+              - summary
+              - transactions
+      required:
+        - selectedMonth
+        - monthlyStats
+        - calendarData
+  required:
+    - data

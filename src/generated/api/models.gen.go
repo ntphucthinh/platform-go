@@ -20,6 +20,27 @@ const (
 	Video DeleteUploadItemResourceType = "video"
 )
 
+// Defines values for FinanceTransactionCategory.
+const (
+	FinanceTransactionCategoryBonus         FinanceTransactionCategory = "bonus"
+	FinanceTransactionCategoryEntertainment FinanceTransactionCategory = "entertainment"
+	FinanceTransactionCategoryFood          FinanceTransactionCategory = "food"
+	FinanceTransactionCategoryHealthcare    FinanceTransactionCategory = "healthcare"
+	FinanceTransactionCategoryInvestment    FinanceTransactionCategory = "investment"
+	FinanceTransactionCategoryOtherExpense  FinanceTransactionCategory = "other_expense"
+	FinanceTransactionCategoryOtherIncome   FinanceTransactionCategory = "other_income"
+	FinanceTransactionCategorySalary        FinanceTransactionCategory = "salary"
+	FinanceTransactionCategoryShopping      FinanceTransactionCategory = "shopping"
+	FinanceTransactionCategoryTransport     FinanceTransactionCategory = "transport"
+	FinanceTransactionCategoryUtilities     FinanceTransactionCategory = "utilities"
+)
+
+// Defines values for FinanceTransactionType.
+const (
+	FinanceTransactionTypeExpense FinanceTransactionType = "expense"
+	FinanceTransactionTypeIncome  FinanceTransactionType = "income"
+)
+
 // Defines values for ItineraryActivityCategory.
 const (
 	ItineraryActivityCategoryCafe        ItineraryActivityCategory = "cafe"
@@ -280,6 +301,79 @@ type DeleteUploadsRequest = []DeleteUploadItem
 // DeleteUploadsResponse defines model for DeleteUploadsResponse.
 type DeleteUploadsResponse struct {
 	Data []DeleteUploadResult `json:"data"`
+}
+
+// FetchFinanceTransactionsResponse defines model for FetchFinanceTransactionsResponse.
+type FetchFinanceTransactionsResponse struct {
+	Data FetchFinanceTransactionsResponseData `json:"data"`
+}
+
+// FetchFinanceTransactionsResponseData defines model for FetchFinanceTransactionsResponse_data.
+type FetchFinanceTransactionsResponseData struct {
+	// CalendarData Daily grouped transactions keyed by date (YYYY-MM-DD)
+	CalendarData map[string]FetchFinanceTransactionsResponseDataCalendarDataValue `json:"calendarData"`
+	MonthlyStats FetchFinanceTransactionsResponseDataMonthlyStats                 `json:"monthlyStats"`
+
+	// SelectedMonth Selected month in YYYY-MM format
+	SelectedMonth string `json:"selectedMonth"`
+}
+
+// FetchFinanceTransactionsResponseDataCalendarDataValue defines model for FetchFinanceTransactionsResponse_data_calendarData_value.
+type FetchFinanceTransactionsResponseDataCalendarDataValue struct {
+	Summary      FetchFinanceTransactionsResponseDataCalendarDataValueSummary             `json:"summary"`
+	Transactions []FetchFinanceTransactionsResponseDataCalendarDataValueTransactionsInner `json:"transactions"`
+}
+
+// FetchFinanceTransactionsResponseDataCalendarDataValueSummary defines model for FetchFinanceTransactionsResponse_data_calendarData_value_summary.
+type FetchFinanceTransactionsResponseDataCalendarDataValueSummary struct {
+	// ExpenseAmount Total expense amount for the day
+	ExpenseAmount int64 `json:"expenseAmount"`
+
+	// IncomeAmount Total income amount for the day
+	IncomeAmount int64 `json:"incomeAmount"`
+
+	// TransactionCount Number of transactions for the day
+	TransactionCount int `json:"transactionCount"`
+}
+
+// FetchFinanceTransactionsResponseDataCalendarDataValueTransactionsInner defines model for FetchFinanceTransactionsResponse_data_calendarData_value_transactions_inner.
+type FetchFinanceTransactionsResponseDataCalendarDataValueTransactionsInner struct {
+	// Amount Transaction amount in VND
+	Amount int64 `json:"amount"`
+
+	// Category Danh mục giao dịch:
+	// - food: Ăn uống
+	// - shopping: Mua sắm
+	// - utilities: Tiện ích
+	// - healthcare: Chăm sóc sức khỏe
+	// - entertainment: Giải trí
+	// - transport: Di chuyển
+	// - other_expense: Chi phí khác
+	// - salary: Lương
+	// - bonus: Thưởng
+	// - investment: Đầu tư
+	// - other_income: Thu nhập khác
+	Category FinanceTransactionCategory `json:"category"`
+
+	// Id Transaction ID
+	Id int64 `json:"id"`
+
+	// Note Transaction note
+	Note *string `json:"note"`
+
+	// Type Loại giao dịch:
+	// - expense: Chi tiêu
+	// - income: Thu nhập
+	Type FinanceTransactionType `json:"type"`
+}
+
+// FetchFinanceTransactionsResponseDataMonthlyStats defines model for FetchFinanceTransactionsResponse_data_monthlyStats.
+type FetchFinanceTransactionsResponseDataMonthlyStats struct {
+	// TotalExpense Total expense amount in the selected month
+	TotalExpense int64 `json:"totalExpense"`
+
+	// TotalIncome Total income amount in the selected month
+	TotalIncome int64 `json:"totalIncome"`
 }
 
 // FetchHomestayByIDResponse defines model for FetchHomestayByIDResponse.
@@ -545,6 +639,25 @@ type FetchTravelMemoryByIDResponseDataLocation struct {
 	Id           int64  `json:"id"`
 	LocationName string `json:"locationName"`
 }
+
+// FinanceTransactionCategory Danh mục giao dịch:
+// - food: Ăn uống
+// - shopping: Mua sắm
+// - utilities: Tiện ích
+// - healthcare: Chăm sóc sức khỏe
+// - entertainment: Giải trí
+// - transport: Di chuyển
+// - other_expense: Chi phí khác
+// - salary: Lương
+// - bonus: Thưởng
+// - investment: Đầu tư
+// - other_income: Thu nhập khác
+type FinanceTransactionCategory string
+
+// FinanceTransactionType Loại giao dịch:
+// - expense: Chi tiêu
+// - income: Thu nhập
+type FinanceTransactionType string
 
 // HealthResponse defines model for HealthResponse.
 type HealthResponse struct {
@@ -968,6 +1081,15 @@ type NotFound = MessageErrorResponse
 
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = MessageErrorResponse
+
+// FetchFinanceTransactionsParams defines parameters for FetchFinanceTransactions.
+type FetchFinanceTransactionsParams struct {
+	// YearMonth Target month in YYYY-MM format
+	YearMonth string `form:"yearMonth" json:"yearMonth"`
+
+	// MemberId Finance member ID
+	MemberId int64 `form:"memberId" json:"memberId"`
+}
 
 // FetchHomestaysParams defines parameters for FetchHomestays.
 type FetchHomestaysParams struct {

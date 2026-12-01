@@ -1,0 +1,42 @@
+FinanceTransactionCategory:
+  type: string
+  enum:
+    # expense
+    - food
+    - shopping
+    - utilities
+    - healthcare
+    - entertainment
+    - transport
+    - other_expense
+
+    # income
+    - salary
+    - bonus
+    - investment
+    - other_income
+  x-enum-varnames:
+    - FinanceTransactionCategoryFood
+    - FinanceTransactionCategoryShopping
+    - FinanceTransactionCategoryUtilities
+    - FinanceTransactionCategoryHealthcare
+    - FinanceTransactionCategoryEntertainment
+    - FinanceTransactionCategoryTransport
+    - FinanceTransactionCategoryOtherExpense
+    - FinanceTransactionCategorySalary
+    - FinanceTransactionCategoryBonus
+    - FinanceTransactionCategoryInvestment
+    - FinanceTransactionCategoryOtherIncome
+  description: |-
+    Danh mục giao dịch:
+    - food: Ăn uống
+    - shopping: Mua sắm
+    - utilities: Tiện ích
+    - healthcare: Chăm sóc sức khỏe
+    - entertainment: Giải trí
+    - transport: Di chuyển
+    - other_expense: Chi phí khác
+    - salary: Lương
+    - bonus: Thưởng
+    - investment: Đầu tư
+    - other_income: Thu nhập khác

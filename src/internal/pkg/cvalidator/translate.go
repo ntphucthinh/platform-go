@@ -21,6 +21,7 @@ func ValidatorTranslate(v *validator.Validate) {
 	registerCustomTranslation(v, "validateTravelLocationIDs", validateTravelLocationIDTranslation)
 	registerCustomTranslation(v, "validateTravelThemeID", validateTravelThemeIDTranslation)
 	registerCustomTranslation(v, "validateTravelThemeIDs", validateTravelThemeIDTranslation)
+	registerCustomTranslation(v, "validateFinanceMemberID", validateFinanceMemberIDTranslation)
 }
 
 func TranslateError(err error) map[string]string {

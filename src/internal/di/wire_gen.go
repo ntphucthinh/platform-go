@@ -14,6 +14,7 @@ import (
 	"platform-go/internal/infrastructure/security"
 	"platform-go/internal/interfaces/controller"
 	"platform-go/internal/usecases"
+	usecase6 "platform-go/internal/usecases/finance/usecase"
 	"platform-go/internal/usecases/homestays/usecase"
 	usecase5 "platform-go/internal/usecases/itineraries/usecase"
 	usecase4 "platform-go/internal/usecases/selections/usecase"
@@ -79,8 +80,11 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 	updateItineraryUseCase := usecase5.NewUpdateItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
+	financeQueryService := queryservice.NewFinanceQueryService(db)
+	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
+	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase)
 	healthController := controller.NewHealthController()
-	serverController := controller.NewServerController(userController, authController, homestayController, travelLocationController, travelMemoryController, uploadController, selectionController, itineraryController, healthController)
+	serverController := controller.NewServerController(userController, authController, homestayController, travelLocationController, travelMemoryController, uploadController, selectionController, itineraryController, financeController, healthController)
 	application := &Application{
 		Controller:  serverController,
 		AuthUsecase: authUsecase,

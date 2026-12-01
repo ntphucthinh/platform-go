@@ -94,6 +94,8 @@ func SetupTestDB(t *testing.T) *gorm.DB {
 		&dbmodel.ItineraryActivity{},
 		&dbmodel.ItineraryFeaturedImage{},
 		&dbmodel.FinanceMember{},
+		&dbmodel.FinanceBudget{},
+		&dbmodel.FinanceTransaction{},
 	} {
 		if !migrator.HasTable(model) {
 			_ = db.AutoMigrate(model)

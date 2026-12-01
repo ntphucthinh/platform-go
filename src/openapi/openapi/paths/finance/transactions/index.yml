@@ -1,0 +1,31 @@
+get:
+  operationId: fetchFinanceTransactions
+  tags:
+    - finance
+  summary: Get finance transactions by month and member
+  description: Retrieve monthly transaction statistics and daily calendar grouped transactions for a specific member.
+  security:
+    - AccessCookie: []
+  parameters:
+    - name: yearMonth
+      in: query
+      required: true
+      description: Target month in YYYY-MM format
+      schema:
+        type: string
+      example: "2026-11"
+    - name: memberId
+      in: query
+      required: true
+      description: Finance member ID
+      schema:
+        type: integer
+        format: int64
+      example: 1
+  responses:
+    "200":
+      description: Finance transactions retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/finance/transactions/index.yml#/FetchFinanceTransactionsResponse"

@@ -13,6 +13,8 @@ import (
 	"platform-go/internal/infrastructure/repository"
 	"platform-go/internal/interfaces/controller"
 	"platform-go/internal/usecases"
+	financequeryservice "platform-go/internal/usecases/finance/queryservice"
+	financeusecase "platform-go/internal/usecases/finance/usecase"
 	homestayqueryservice "platform-go/internal/usecases/homestays/queryservice"
 	homestayusecase "platform-go/internal/usecases/homestays/usecase"
 	itineraryqueryservice "platform-go/internal/usecases/itineraries/queryservice"
@@ -32,6 +34,7 @@ type TestHandlerSet struct {
 	TravelMemoryHandler   controller.TravelMemoryController
 	SelectionHandler      controller.SelectionController
 	ItineraryHandler      controller.ItineraryController
+	FinanceHandler        controller.FinanceController
 	HealthHandler         controller.HealthController
 	DB                    *gorm.DB
 }
@@ -57,11 +60,13 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		queryservice.NewTravelMemoryQueryService,
 		queryservice.NewSelectionQueryService,
 		queryservice.NewItineraryQueryService,
+		queryservice.NewFinanceQueryService,
 		wire.Bind(new(homestayqueryservice.HomestayQueryService), new(*queryservice.HomestayQueryService)),
 		wire.Bind(new(travellocationqueryservice.TravelLocationQueryService), new(*queryservice.TravelLocationQueryService)),
 		wire.Bind(new(travelmemoryqueryservice.TravelMemoryQueryService), new(*queryservice.TravelMemoryQueryService)),
 		wire.Bind(new(selectionqueryservice.SelectionQueryService), new(*queryservice.SelectionQueryService)),
 		wire.Bind(new(itineraryqueryservice.ItineraryQueryService), new(*queryservice.ItineraryQueryService)),
+		wire.Bind(new(financequeryservice.FinanceQueryService), new(*queryservice.FinanceQueryService)),
 		usecases.NewUserUsecase,
 		homestayusecase.NewFetchHomestaysUseCase,
 		homestayusecase.NewCreateHomestayUsecase,
@@ -86,12 +91,14 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		itineraryusecase.NewCreateItineraryUseCase,
 		itineraryusecase.NewUpdateItineraryUseCase,
 		itineraryusecase.NewDeleteItineraryUseCase,
+		financeusecase.NewFetchFinanceTransactionsUseCase,
 		controller.NewUserController,
 		controller.NewHomestayController,
 		controller.NewTravelLocationController,
 		controller.NewTravelMemoryController,
 		controller.NewSelectionController,
 		controller.NewItineraryController,
+		controller.NewFinanceController,
 		controller.NewHealthController,
 		wire.Struct(new(TestHandlerSet), "*"),
 	)

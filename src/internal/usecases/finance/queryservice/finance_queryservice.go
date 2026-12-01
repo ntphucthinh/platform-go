@@ -1,0 +1,13 @@
+package queryservice
+
+import (
+	"context"
+	"time"
+
+	"platform-go/internal/infrastructure/qsdto"
+)
+
+type FinanceQueryService interface {
+	ExistsFinanceMemberByID(ctx context.Context, memberID int64) (bool, error)
+	FetchTransactionsByMonthAndMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) ([]qsdto.FinanceTransactionDto, error)
+}

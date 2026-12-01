@@ -1,0 +1,12 @@
+FinanceTransactionType:
+  type: string
+  enum:
+    - expense
+    - income
+  x-enum-varnames:
+    - FinanceTransactionTypeExpense
+    - FinanceTransactionTypeIncome
+  description: |-
+    Loại giao dịch:
+    - expense: Chi tiêu
+    - income: Thu nhập

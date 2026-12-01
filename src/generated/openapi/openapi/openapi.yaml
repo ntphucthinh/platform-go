@@ -25,6 +25,8 @@ tags:
   name: uploads
 - description: Related to pull-down data
   name: selection
+- description: Personal finance management
+  name: finance
 - description: Health check endpoint
   name: health
 paths:
@@ -790,6 +792,39 @@ paths:
       summary: Get finance members for selection
       tags:
       - selection
+  /finance/transactions:
+    get:
+      description: Retrieve monthly transaction statistics and daily calendar grouped
+        transactions for a specific member.
+      operationId: fetchFinanceTransactions
+      parameters:
+      - description: Target month in YYYY-MM format
+        example: 2026-11
+        in: query
+        name: yearMonth
+        required: true
+        schema:
+          type: string
+      - description: Finance member ID
+        example: 1
+        in: query
+        name: memberId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FetchFinanceTransactionsResponse"
+          description: Finance transactions retrieved successfully
+      security:
+      - AccessCookie: []
+      summary: Get finance transactions by month and member
+      tags:
+      - finance
   /uploads:
     delete:
       operationId: deleteUploads
@@ -2256,6 +2291,87 @@ components:
           items:
             $ref: "#/components/schemas/SelectionFinanceMemberResponse_data_inner"
           type: array
+      required:
+      - data
+      type: object
+    FinanceTransactionType:
+      description: |-
+        Loại giao dịch:
+        - expense: Chi tiêu
+        - income: Thu nhập
+      enum:
+      - expense
+      - income
+      type: string
+      x-enum-varnames:
+      - FinanceTransactionTypeExpense
+      - FinanceTransactionTypeIncome
+    FinanceTransactionCategory:
+      description: |-
+        Danh mục giao dịch:
+        - food: Ăn uống
+        - shopping: Mua sắm
+        - utilities: Tiện ích
+        - healthcare: Chăm sóc sức khỏe
+        - entertainment: Giải trí
+        - transport: Di chuyển
+        - other_expense: Chi phí khác
+        - salary: Lương
+        - bonus: Thưởng
+        - investment: Đầu tư
+        - other_income: Thu nhập khác
+      enum:
+      - food
+      - shopping
+      - utilities
+      - healthcare
+      - entertainment
+      - transport
+      - other_expense
+      - salary
+      - bonus
+      - investment
+      - other_income
+      type: string
+      x-enum-varnames:
+      - FinanceTransactionCategoryFood
+      - FinanceTransactionCategoryShopping
+      - FinanceTransactionCategoryUtilities
+      - FinanceTransactionCategoryHealthcare
+      - FinanceTransactionCategoryEntertainment
+      - FinanceTransactionCategoryTransport
+      - FinanceTransactionCategoryOtherExpense
+      - FinanceTransactionCategorySalary
+      - FinanceTransactionCategoryBonus
+      - FinanceTransactionCategoryInvestment
+      - FinanceTransactionCategoryOtherIncome
+    FetchFinanceTransactionsResponse:
+      example:
+        data:
+          selectedMonth: 2026-11
+          monthlyStats:
+            totalExpense: 145000
+            totalIncome: 500000
+          calendarData:
+            key:
+              summary:
+                expenseAmount: 100000
+                incomeAmount: 0
+                transactionCount: 2
+              transactions:
+              - id: 101
+                type: expense
+                amount: 45000
+                category: food
+                note: Cà phê muối cùng đồng nghiệp
+              - id: 101
+                type: expense
+                amount: 45000
+                category: food
+                note: Cà phê muối cùng đồng nghiệp
+      properties:
+        data:
+          $ref: "#/components/schemas/FetchFinanceTransactionsResponse_data"
       required:
       - data
       type: object
@@ -4705,6 +4821,152 @@ components:
       required:
       - id
       - name
+      type: object
+    FetchFinanceTransactionsResponse_data_monthlyStats:
+      example:
+        totalExpense: 145000
+        totalIncome: 500000
+      properties:
+        totalExpense:
+          description: Total expense amount in the selected month
+          example: 145000
+          format: int64
+          type: integer
+        totalIncome:
+          description: Total income amount in the selected month
+          example: 500000
+          format: int64
+          type: integer
+      required:
+      - totalExpense
+      - totalIncome
+      type: object
+    FetchFinanceTransactionsResponse_data_calendarData_value_summary:
+      example:
+        expenseAmount: 100000
+        incomeAmount: 0
+        transactionCount: 2
+      properties:
+        expenseAmount:
+          description: Total expense amount for the day
+          example: 100000
+          format: int64
+          type: integer
+        incomeAmount:
+          description: Total income amount for the day
+          example: 0
+          format: int64
+          type: integer
+        transactionCount:
+          description: Number of transactions for the day
+          example: 2
+          type: integer
+      required:
+      - expenseAmount
+      - incomeAmount
+      - transactionCount
+      type: object
+    FetchFinanceTransactionsResponse_data_calendarData_value_transactions_inner:
+      example:
+        id: 101
+        type: expense
+        amount: 45000
+        category: food
+        note: Cà phê muối cùng đồng nghiệp
+      properties:
+        id:
+          description: Transaction ID
+          example: 101
+          format: int64
+          type: integer
+        type:
+          $ref: "#/components/schemas/FinanceTransactionType"
+        amount:
+          description: Transaction amount in VND
+          example: 45000
+          format: int64
+          type: integer
+        category:
+          $ref: "#/components/schemas/FinanceTransactionCategory"
+        note:
+          description: Transaction note
+          example: Cà phê muối cùng đồng nghiệp
+          nullable: true
+          type: string
+      required:
+      - amount
+      - category
+      - id
+      - note
+      - type
+      type: object
+    FetchFinanceTransactionsResponse_data_calendarData_value:
+      example:
+        summary:
+          expenseAmount: 100000
+          incomeAmount: 0
+          transactionCount: 2
+        transactions:
+        - id: 101
+          type: expense
+          amount: 45000
+          category: food
+          note: Cà phê muối cùng đồng nghiệp
+        - id: 101
+          type: expense
+          amount: 45000
+          category: food
+          note: Cà phê muối cùng đồng nghiệp
+      properties:
+        summary:
+          $ref: "#/components/schemas/FetchFinanceTransactionsResponse_data_calendarData_value_summary"
+        transactions:
+          items:
+            $ref: "#/components/schemas/FetchFinanceTransactionsResponse_data_calendarData_value_transactions_inner"
+          type: array
+      required:
+      - summary
+      - transactions
+      type: object
+    FetchFinanceTransactionsResponse_data:
+      example:
+        selectedMonth: 2026-11
+        monthlyStats:
+          totalExpense: 145000
+          totalIncome: 500000
+        calendarData:
+          key:
+            summary:
+              expenseAmount: 100000
+              incomeAmount: 0
+              transactionCount: 2
+            transactions:
+            - id: 101
+              type: expense
+              amount: 45000
+              category: food
+              note: Cà phê muối cùng đồng nghiệp
+            - id: 101
+              type: expense
+              amount: 45000
+              category: food
+              note: Cà phê muối cùng đồng nghiệp
+      properties:
+        selectedMonth:
+          description: Selected month in YYYY-MM format
+          example: 2026-11
+          type: string
+        monthlyStats:
+          $ref: "#/components/schemas/FetchFinanceTransactionsResponse_data_monthlyStats"
+        calendarData:
+          additionalProperties:
+            $ref: "#/components/schemas/FetchFinanceTransactionsResponse_data_calendarData_value"
+          description: Daily grouped transactions keyed by date (YYYY-MM-DD)
+          type: object
+      required:
+      - calendarData
+      - monthlyStats
+      - selectedMonth
       type: object
     ValidationErrorResponse_errors_inner:
       properties:
