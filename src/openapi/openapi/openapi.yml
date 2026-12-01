@@ -72,6 +72,8 @@ paths:
     $ref: "./paths/selections/travel_locations.yml"
   /selections/travel-themes:
     $ref: "./paths/selections/travel_themes.yml"
+  /selections/finance-members:
+    $ref: "./paths/selections/finance_members.yml"
 
   # Upload file
   /uploads:
@@ -140,6 +142,8 @@ components:
       $ref: "./components/schemas/selections/travel_locations.yml#/SelectionTravelLocationResponse"
     SelectionTravelThemeResponse:
       $ref: "./components/schemas/selections/travel_themes.yml#/SelectionTravelThemeResponse"
+    SelectionFinanceMemberResponse:
+      $ref: "./components/schemas/selections/finance_members.yml#/SelectionFinanceMemberResponse"
     MessageOnlyResponse:
       $ref: "./components/schemas/common/message.yml#/MessageOnlyResponse"
     ValidationErrorResponse:

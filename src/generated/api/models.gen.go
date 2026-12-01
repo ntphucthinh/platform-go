@@ -603,6 +603,20 @@ type MessageOnlyResponse struct {
 // - "night_per_house": Price per house per night.
 type PriceUnit string
 
+// SelectionFinanceMemberResponse defines model for SelectionFinanceMemberResponse.
+type SelectionFinanceMemberResponse struct {
+	Data []SelectionFinanceMemberResponseDataInner `json:"data"`
+}
+
+// SelectionFinanceMemberResponseDataInner defines model for SelectionFinanceMemberResponse_data_inner.
+type SelectionFinanceMemberResponseDataInner struct {
+	// Id Finance member ID
+	Id int64 `json:"id"`
+
+	// Name Finance member name
+	Name string `json:"name"`
+}
+
 // SelectionTravelLocationResponse defines model for SelectionTravelLocationResponse.
 type SelectionTravelLocationResponse struct {
 	Data []SelectionTravelLocationResponseDataInner `json:"data"`

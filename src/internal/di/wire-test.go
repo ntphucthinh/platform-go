@@ -80,6 +80,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		travelmemoryusecase.NewDeleteTravelMemoryUseCase,
 		selectionusecase.NewFetchSelectionTravelLocationsUseCase,
 		selectionusecase.NewFetchSelectionTravelThemesUseCase,
+		selectionusecase.NewFetchSelectionFinanceMembersUseCase,
 		itineraryusecase.NewFetchItinerariesUseCase,
 		itineraryusecase.NewFetchItineraryByIDUseCase,
 		itineraryusecase.NewCreateItineraryUseCase,

@@ -1,0 +1,22 @@
+SelectionFinanceMemberResponse:
+  type: object
+  properties:
+    data:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+            format: int64
+            description: "Finance member ID"
+            example: 1
+          name:
+            type: string
+            description: "Finance member name"
+            example: "Hảo"
+        required:
+          - id
+          - name
+  required:
+    - data

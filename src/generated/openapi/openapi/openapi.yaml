@@ -773,6 +773,23 @@ paths:
       summary: Get travel themes for selection
       tags:
       - selection
+  /selections/finance-members:
+    get:
+      description: Retrieve a lightweight list of finance members (id and name) for
+        dropdown selection.
+      operationId: fetchSelectionFinanceMembers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SelectionFinanceMemberResponse"
+          description: Finance member selections retrieved successfully
+      security:
+      - AccessCookie: []
+      summary: Get finance members for selection
+      tags:
+      - selection
   /uploads:
     delete:
       operationId: deleteUploads
@@ -2223,6 +2240,21 @@ components:
         data:
           items:
             $ref: "#/components/schemas/SelectionTravelThemeResponse_data_inner"
+          type: array
+      required:
+      - data
+      type: object
+    SelectionFinanceMemberResponse:
+      example:
+        data:
+        - id: 1
+          name: Hảo
+        - id: 1
+          name: Hảo
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/SelectionFinanceMemberResponse_data_inner"
           type: array
       required:
       - data
@@ -4651,6 +4683,24 @@ components:
         name:
           description: Travel theme name
           example: Thiên nhiên
+          type: string
+      required:
+      - id
+      - name
+      type: object
+    SelectionFinanceMemberResponse_data_inner:
+      example:
+        id: 1
+        name: Hảo
+      properties:
+        id:
+          description: Finance member ID
+          example: 1
+          format: int64
+          type: integer
+        name:
+          description: Finance member name
+          example: Hảo
           type: string
       required:
       - id

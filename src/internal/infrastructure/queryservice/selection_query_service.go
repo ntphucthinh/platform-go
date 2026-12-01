@@ -48,3 +48,17 @@ func (qs *SelectionQueryService) FetchTravelThemes(ctx context.Context) ([]qsdto
 
 	return results, nil
 }
+
+func (qs *SelectionQueryService) FetchFinanceMembers(ctx context.Context) ([]qsdto.SelectionFinanceMemberDto, error) {
+	var results []qsdto.SelectionFinanceMemberDto
+	err := qs.db.WithContext(ctx).
+		Model(&dbmodel.FinanceMember{}).
+		Select("id, name").
+		Order("id ASC").
+		Find(&results).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return results, nil
+}

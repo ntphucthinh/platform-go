@@ -208,6 +208,12 @@ func (con *ServerController) FetchSelectionTravelThemes(c *gin.Context) {
 	con.selectionController.FetchSelectionTravelThemes(c)
 }
 
+// FetchSelectionFinanceMembers retrieves a lightweight list of finance members for dropdown selection.
+// (GET /selections/finance-members)
+func (con *ServerController) FetchSelectionFinanceMembers(c *gin.Context) {
+	con.selectionController.FetchSelectionFinanceMembers(c)
+}
+
 // -----------------------------------------------------------------------------
 // Users APIs (UserController)
 // -----------------------------------------------------------------------------

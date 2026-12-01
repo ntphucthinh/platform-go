@@ -58,6 +58,9 @@ type ServerInterface interface {
 	// Update an itinerary
 	// (PUT /itineraries/{itineraryID})
 	UpdateItinerary(c *gin.Context, itineraryID int64)
+	// Get finance members for selection
+	// (GET /selections/finance-members)
+	FetchSelectionFinanceMembers(c *gin.Context)
 	// Get travel locations for selection
 	// (GET /selections/travel-locations)
 	FetchSelectionTravelLocations(c *gin.Context, params FetchSelectionTravelLocationsParams)
@@ -476,6 +479,21 @@ func (siw *ServerInterfaceWrapper) UpdateItinerary(c *gin.Context) {
 	}
 
 	siw.Handler.UpdateItinerary(c, itineraryID)
+}
+
+// FetchSelectionFinanceMembers operation middleware
+func (siw *ServerInterfaceWrapper) FetchSelectionFinanceMembers(c *gin.Context) {
+
+	c.Set(AccessCookieScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.FetchSelectionFinanceMembers(c)
 }
 
 // FetchSelectionTravelLocations operation middleware
@@ -900,6 +918,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.DELETE(options.BaseURL+"/itineraries/:itineraryID", wrapper.DeleteItinerary)
 	router.GET(options.BaseURL+"/itineraries/:itineraryID", wrapper.FetchItineraryByID)
 	router.PUT(options.BaseURL+"/itineraries/:itineraryID", wrapper.UpdateItinerary)
+	router.GET(options.BaseURL+"/selections/finance-members", wrapper.FetchSelectionFinanceMembers)
 	router.GET(options.BaseURL+"/selections/travel-locations", wrapper.FetchSelectionTravelLocations)
 	router.GET(options.BaseURL+"/selections/travel-themes", wrapper.FetchSelectionTravelThemes)
 	router.GET(options.BaseURL+"/travel-locations", wrapper.FetchTravelLocations)

@@ -10,3 +10,8 @@ type SelectionTravelThemeDto struct {
 	ID   int64  `gorm:"column:id"`
 	Name string `gorm:"column:name"`
 }
+
+type SelectionFinanceMemberDto struct {
+	ID   int64  `gorm:"column:id"`
+	Name string `gorm:"column:name"`
+}

@@ -13,20 +13,24 @@ import (
 type SelectionController interface {
 	FetchSelectionTravelLocations(c *gin.Context, params api.FetchSelectionTravelLocationsParams)
 	FetchSelectionTravelThemes(c *gin.Context)
+	FetchSelectionFinanceMembers(c *gin.Context)
 }
 
 type selectionController struct {
 	fetchSelectionTravelLocationsUseCase *selectionusecase.FetchSelectionTravelLocationsUseCase
 	fetchSelectionTravelThemesUseCase    *selectionusecase.FetchSelectionTravelThemesUseCase
+	fetchSelectionFinanceMembersUseCase  *selectionusecase.FetchSelectionFinanceMembersUseCase
 }
 
 func NewSelectionController(
 	fetchSelectionTravelLocationsUseCase *selectionusecase.FetchSelectionTravelLocationsUseCase,
 	fetchSelectionTravelThemesUseCase *selectionusecase.FetchSelectionTravelThemesUseCase,
+	fetchSelectionFinanceMembersUseCase *selectionusecase.FetchSelectionFinanceMembersUseCase,
 ) SelectionController {
 	return &selectionController{
 		fetchSelectionTravelLocationsUseCase: fetchSelectionTravelLocationsUseCase,
 		fetchSelectionTravelThemesUseCase:    fetchSelectionTravelThemesUseCase,
+		fetchSelectionFinanceMembersUseCase:  fetchSelectionFinanceMembersUseCase,
 	}
 }
 
@@ -54,6 +58,18 @@ func (con *selectionController) FetchSelectionTravelThemes(c *gin.Context) {
 	res, err := con.fetchSelectionTravelThemesUseCase.Execute(c.Request.Context())
 	if err != nil {
 		common.IsErrorWithMessage(c, err, "Failed to fetch selection travel themes")
+		return
+	}
+
+	c.JSON(http.StatusOK, res)
+}
+
+// Get finance members for selection
+// (GET /selections/finance-members)
+func (con *selectionController) FetchSelectionFinanceMembers(c *gin.Context) {
+	res, err := con.fetchSelectionFinanceMembersUseCase.Execute(c.Request.Context())
+	if err != nil {
+		common.IsErrorWithMessage(c, err, "Failed to fetch selection finance members")
 		return
 	}
 

@@ -1,0 +1,15 @@
+get:
+  operationId: fetchSelectionFinanceMembers
+  tags:
+    - selection
+  summary: Get finance members for selection
+  description: Retrieve a lightweight list of finance members (id and name) for dropdown selection.
+  security:
+    - AccessCookie: []
+  responses:
+    "200":
+      description: Finance member selections retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/selections/finance_members.yml#/SelectionFinanceMemberResponse"

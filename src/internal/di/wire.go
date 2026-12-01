@@ -82,6 +82,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		travelmemoryusecase.NewDeleteTravelMemoryUseCase,
 		selectionusecase.NewFetchSelectionTravelLocationsUseCase,
 		selectionusecase.NewFetchSelectionTravelThemesUseCase,
+		selectionusecase.NewFetchSelectionFinanceMembersUseCase,
 		itineraryusecase.NewFetchItinerariesUseCase,
 		itineraryusecase.NewFetchItineraryByIDUseCase,
 		itineraryusecase.NewCreateItineraryUseCase,
