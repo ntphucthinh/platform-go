@@ -277,6 +277,18 @@ func (con *ServerController) FetchFinanceTransactions(c *gin.Context, params api
 	con.financeController.FetchFinanceTransactions(c, params)
 }
 
+// CreateFinanceTransaction creates a new finance transaction.
+// (POST /finance/transactions)
+func (con *ServerController) CreateFinanceTransaction(c *gin.Context) {
+	con.financeController.CreateFinanceTransaction(c)
+}
+
+// DeleteFinanceTransaction soft-deletes a finance transaction by ID.
+// (DELETE /finance/transactions/{transactionID})
+func (con *ServerController) DeleteFinanceTransaction(c *gin.Context, transactionID int64) {
+	con.financeController.DeleteFinanceTransaction(c, transactionID)
+}
+
 // -----------------------------------------------------------------------------
 // Health APIs (HealthController)
 // -----------------------------------------------------------------------------

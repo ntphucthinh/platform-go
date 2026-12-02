@@ -82,7 +82,10 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
 	financeQueryService := queryservice.NewFinanceQueryService(db)
 	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
-	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase)
+	financeTransactionRepository := repository.NewFinanceTransactionRepository(dbInterface)
+	createFinanceTransactionUseCase := usecase6.NewCreateFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
+	deleteFinanceTransactionUseCase := usecase6.NewDeleteFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
+	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, deleteFinanceTransactionUseCase)
 	healthController := controller.NewHealthController()
 	serverController := controller.NewServerController(userController, authController, homestayController, travelLocationController, travelMemoryController, uploadController, selectionController, itineraryController, financeController, healthController)
 	application := &Application{

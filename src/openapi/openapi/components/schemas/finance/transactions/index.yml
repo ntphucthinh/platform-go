@@ -90,3 +90,78 @@ FetchFinanceTransactionsResponse:
         - calendarData
   required:
     - data
+
+# ---------------------------------------------------------------------------
+# Create finance transaction (POST /finance/transactions)
+# ---------------------------------------------------------------------------
+CreateFinanceTransactionRequest:
+  type: object
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      x-order: 1
+      x-go-name: MemberId
+      description: "Finance member ID"
+      example: 1
+      x-oapi-codegen-extra-tags:
+        binding: "required,validateFinanceMemberID"
+
+    type:
+      allOf:
+        - $ref: "../../enum/finance_transaction_type.yml#/FinanceTransactionType"
+      x-order: 2
+      x-go-name: Type
+      description: "Transaction type (expense or income)"
+      example: "expense"
+      x-oapi-codegen-extra-tags:
+        binding: "required,oneof=expense income"
+
+    amount:
+      type: integer
+      format: int64
+      minimum: 1
+      x-order: 3
+      x-go-name: Amount
+      description: "Transaction amount in VND"
+      example: 45000
+      x-oapi-codegen-extra-tags:
+        binding: "required,min=1"
+
+    category:
+      allOf:
+        - $ref: "../../enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+      x-order: 4
+      x-go-name: Category
+      description: "Transaction category"
+      example: "food"
+      x-oapi-codegen-extra-tags:
+        binding: "required,oneof=food shopping utilities healthcare entertainment transport other_expense salary bonus investment other_income"
+
+    transactionDate:
+      type: string
+      format: date
+      x-order: 5
+      x-go-name: TransactionDate
+      description: "Transaction date (YYYY-MM-DD)"
+      example: "2026-11-26"
+      x-oapi-codegen-extra-tags:
+        binding: "required"
+
+    note:
+      type: string
+      maxLength: 500
+      nullable: true
+      x-order: 6
+      x-go-name: Note
+      description: "Optional transaction note"
+      example: "Cà phê muối cùng đồng nghiệp"
+      x-oapi-codegen-extra-tags:
+        binding: "omitempty,max=500"
+
+  required:
+    - memberId
+    - type
+    - amount
+    - category
+    - transactionDate

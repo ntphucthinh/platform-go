@@ -75,7 +75,10 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
 	financeQueryService := queryservice.NewFinanceQueryService(db)
 	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
-	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase)
+	financeTransactionRepository := repository.NewFinanceTransactionRepository(dbInterface)
+	createFinanceTransactionUseCase := usecase6.NewCreateFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
+	deleteFinanceTransactionUseCase := usecase6.NewDeleteFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
+	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, deleteFinanceTransactionUseCase)
 	healthController := controller.NewHealthController()
 	testHandlerSet := &TestHandlerSet{
 		Handler:               userController,

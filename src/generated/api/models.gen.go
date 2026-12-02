@@ -85,6 +85,27 @@ type AuthResponseData struct {
 	CsrfToken string `json:"csrfToken"`
 }
 
+// CreateFinanceTransactionRequest defines model for CreateFinanceTransactionRequest.
+type CreateFinanceTransactionRequest struct {
+	// MemberId Finance member ID
+	MemberId int64 `binding:"required,validateFinanceMemberID" json:"memberId"`
+
+	// Type Transaction type (expense or income)
+	Type FinanceTransactionType `binding:"required,oneof=expense income" json:"type"`
+
+	// Amount Transaction amount in VND
+	Amount int64 `binding:"required,min=1" json:"amount"`
+
+	// Category Transaction category
+	Category FinanceTransactionCategory `binding:"required,oneof=food shopping utilities healthcare entertainment transport other_expense salary bonus investment other_income" json:"category"`
+
+	// TransactionDate Transaction date (YYYY-MM-DD)
+	TransactionDate openapi_types.Date `binding:"required" json:"transactionDate"`
+
+	// Note Optional transaction note
+	Note *string `binding:"omitempty,max=500" json:"note"`
+}
+
 // CreateHomestayRequest defines model for CreateHomestayRequest.
 type CreateHomestayRequest struct {
 	// Name Homestay name
@@ -1144,6 +1165,9 @@ type FetchTravelMemoriesParams struct {
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
+
+// CreateFinanceTransactionJSONRequestBody defines body for CreateFinanceTransaction for application/json ContentType.
+type CreateFinanceTransactionJSONRequestBody = CreateFinanceTransactionRequest
 
 // CreateHomestayJSONRequestBody defines body for CreateHomestay for application/json ContentType.
 type CreateHomestayJSONRequestBody = CreateHomestayRequest
