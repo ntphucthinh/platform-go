@@ -1,0 +1,55 @@
+FetchFinanceBudgetsResponse:
+  type: object
+  properties:
+    data:
+      type: object
+      properties:
+        month:
+          type: string
+          description: "Target month in YYYY-MM format"
+          example: "2026-12"
+        budget:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+              format: int64
+              description: "Budget ID"
+              example: 1
+            memberId:
+              type: integer
+              format: int64
+              description: "Finance member ID"
+              example: 1
+            monthlyLimit:
+              type: integer
+              format: int64
+              description: "Monthly budget limit in VND"
+              example: 150000
+          required:
+            - id
+            - memberId
+            - monthlyLimit
+        summary:
+          type: object
+          properties:
+            totalExpense:
+              type: integer
+              format: int64
+              description: "Total expense amount in the target month"
+              example: 2355000
+            totalIncome:
+              type: integer
+              format: int64
+              description: "Total income amount in the target month"
+              example: 5000000
+          required:
+            - totalExpense
+            - totalIncome
+      required:
+        - month
+        - budget
+        - summary
+  required:
+    - data

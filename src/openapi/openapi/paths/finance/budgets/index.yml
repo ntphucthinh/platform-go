@@ -1,0 +1,31 @@
+get:
+  operationId: fetchFinanceBudgets
+  tags:
+    - finance
+  summary: Get finance budget and monthly summary
+  description: Retrieve the monthly budget (or null if not set) and total expense/income summary for a specific month and member.
+  security:
+    - AccessCookie: []
+  parameters:
+    - name: month
+      in: query
+      required: true
+      description: Target month in YYYY-MM format
+      schema:
+        type: string
+      example: "2026-12"
+    - name: memberId
+      in: query
+      required: true
+      description: Finance member ID
+      schema:
+        type: integer
+        format: int64
+      example: 1
+  responses:
+    "200":
+      description: Finance budget and summary retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/finance/budgets/index.yml#/FetchFinanceBudgetsResponse"

@@ -25,6 +25,9 @@ type ServerInterface interface {
 	// Refresh authentication cookies
 	// (POST /auth/refresh)
 	Refresh(c *gin.Context)
+	// Get finance budget and monthly summary
+	// (GET /finance/budgets)
+	FetchFinanceBudgets(c *gin.Context, params FetchFinanceBudgetsParams)
 	// Get finance transactions by month and member
 	// (GET /finance/transactions)
 	FetchFinanceTransactions(c *gin.Context, params FetchFinanceTransactionsParams)
@@ -188,6 +191,56 @@ func (siw *ServerInterfaceWrapper) Refresh(c *gin.Context) {
 	}
 
 	siw.Handler.Refresh(c)
+}
+
+// FetchFinanceBudgets operation middleware
+func (siw *ServerInterfaceWrapper) FetchFinanceBudgets(c *gin.Context) {
+
+	var err error
+
+	c.Set(AccessCookieScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FetchFinanceBudgetsParams
+
+	// ------------- Required query parameter "month" -------------
+
+	if paramValue := c.Query("month"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Query argument month is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "month", c.Request.URL.Query(), &params.Month)
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter month: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "memberId" -------------
+
+	if paramValue := c.Query("memberId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Query argument memberId is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "memberId", c.Request.URL.Query(), &params.MemberId)
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter memberId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.FetchFinanceBudgets(c, params)
 }
 
 // FetchFinanceTransactions operation middleware
@@ -1054,6 +1107,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/auth/logout", wrapper.Logout)
 	router.GET(options.BaseURL+"/auth/me", wrapper.Me)
 	router.POST(options.BaseURL+"/auth/refresh", wrapper.Refresh)
+	router.GET(options.BaseURL+"/finance/budgets", wrapper.FetchFinanceBudgets)
 	router.GET(options.BaseURL+"/finance/transactions", wrapper.FetchFinanceTransactions)
 	router.POST(options.BaseURL+"/finance/transactions", wrapper.CreateFinanceTransaction)
 	router.DELETE(options.BaseURL+"/finance/transactions/:transactionID", wrapper.DeleteFinanceTransaction)

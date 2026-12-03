@@ -911,6 +911,39 @@ paths:
       summary: Update a finance transaction
       tags:
       - finance
+  /finance/budgets:
+    get:
+      description: Retrieve the monthly budget (or null if not set) and total expense/income
+        summary for a specific month and member.
+      operationId: fetchFinanceBudgets
+      parameters:
+      - description: Target month in YYYY-MM format
+        example: 2026-12
+        in: query
+        name: month
+        required: true
+        schema:
+          type: string
+      - description: Finance member ID
+        example: 1
+        in: query
+        name: memberId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FetchFinanceBudgetsResponse"
+          description: Finance budget and summary retrieved successfully
+      security:
+      - AccessCookie: []
+      summary: Get finance budget and monthly summary
+      tags:
+      - finance
   /uploads:
     delete:
       operationId: deleteUploads
@@ -2606,6 +2639,23 @@ components:
       - memberId
       - transactionDate
       - type
+      type: object
+    FetchFinanceBudgetsResponse:
+      example:
+        data:
+          month: 2026-12
+          budget:
+            id: 1
+            memberId: 1
+            monthlyLimit: 150000
+          summary:
+            totalExpense: 2355000
+            totalIncome: 5000000
+      properties:
+        data:
+          $ref: "#/components/schemas/FetchFinanceBudgetsResponse_data"
+      required:
+      - data
       type: object
     MessageOnlyResponse:
       example:
@@ -5199,6 +5249,76 @@ components:
       - calendarData
       - monthlyStats
       - selectedMonth
+      type: object
+    FetchFinanceBudgetsResponse_data_budget:
+      example:
+        id: 1
+        memberId: 1
+        monthlyLimit: 150000
+      nullable: true
+      properties:
+        id:
+          description: Budget ID
+          example: 1
+          format: int64
+          type: integer
+        memberId:
+          description: Finance member ID
+          example: 1
+          format: int64
+          type: integer
+        monthlyLimit:
+          description: Monthly budget limit in VND
+          example: 150000
+          format: int64
+          type: integer
+      required:
+      - id
+      - memberId
+      - monthlyLimit
+      type: object
+    FetchFinanceBudgetsResponse_data_summary:
+      example:
+        totalExpense: 2355000
+        totalIncome: 5000000
+      properties:
+        totalExpense:
+          description: Total expense amount in the target month
+          example: 2355000
+          format: int64
+          type: integer
+        totalIncome:
+          description: Total income amount in the target month
+          example: 5000000
+          format: int64
+          type: integer
+      required:
+      - totalExpense
+      - totalIncome
+      type: object
+    FetchFinanceBudgetsResponse_data:
+      example:
+        month: 2026-12
+        budget:
+          id: 1
+          memberId: 1
+          monthlyLimit: 150000
+        summary:
+          totalExpense: 2355000
+          totalIncome: 5000000
+      properties:
+        month:
+          description: Target month in YYYY-MM format
+          example: 2026-12
+          type: string
+        budget:
+          $ref: "#/components/schemas/FetchFinanceBudgetsResponse_data_budget"
+        summary:
+          $ref: "#/components/schemas/FetchFinanceBudgetsResponse_data_summary"
+      required:
+      - budget
+      - month
+      - summary
       type: object
     ValidationErrorResponse_errors_inner:
       properties:

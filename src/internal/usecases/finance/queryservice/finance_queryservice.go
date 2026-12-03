@@ -10,4 +10,6 @@ import (
 type FinanceQueryService interface {
 	ExistsFinanceMemberByID(ctx context.Context, memberID int64) (bool, error)
 	FetchTransactionsByMonthAndMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) ([]qsdto.FinanceTransactionDto, error)
+	FetchBudgetByMonthAndMember(ctx context.Context, monthStart time.Time, memberID int64) (*qsdto.FinanceBudgetDto, error)
+	FetchMonthlySummaryByMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) (qsdto.FinanceMonthlySummaryDto, error)
 }

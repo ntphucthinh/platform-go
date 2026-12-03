@@ -34,7 +34,6 @@ func CreateFinanceBudgets(db repository.DBInterface, members []dbmodel.FinanceMe
 			WithMemberID(members[0].ID).
 			WithBudgetMonth(currentMonth).
 			WithMonthlyLimit(15000000).
-			WithNote("Ngân sách chi tiêu tháng hiện tại").
 			Build(),
 	}
 

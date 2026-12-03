@@ -13,17 +13,14 @@ type FinanceBudgetFactory struct {
 	memberID     int64
 	budgetMonth  time.Time
 	monthlyLimit uint64
-	note         *string
 }
 
 func NewFinanceBudgetFactory() *FinanceBudgetFactory {
 	now := time.Now()
-	note := "Ngân sách chi tiêu hàng tháng"
 	return &FinanceBudgetFactory{
 		memberID:     1,
 		budgetMonth:  time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local),
 		monthlyLimit: 10000000,
-		note:         &note,
 	}
 }
 
@@ -42,22 +39,11 @@ func (f *FinanceBudgetFactory) WithMonthlyLimit(limit uint64) *FinanceBudgetFact
 	return f
 }
 
-func (f *FinanceBudgetFactory) WithNote(note string) *FinanceBudgetFactory {
-	f.note = &note
-	return f
-}
-
-func (f *FinanceBudgetFactory) WithoutNote() *FinanceBudgetFactory {
-	f.note = nil
-	return f
-}
-
 func (f *FinanceBudgetFactory) Build() *dbmodel.FinanceBudget {
 	return &dbmodel.FinanceBudget{
 		MemberID:     f.memberID,
 		BudgetMonth:  f.budgetMonth,
 		MonthlyLimit: f.monthlyLimit,
-		Note:         f.note,
 	}
 }
 

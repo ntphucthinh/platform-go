@@ -17,6 +17,7 @@ type FinanceController interface {
 	CreateFinanceTransaction(c *gin.Context)
 	UpdateFinanceTransaction(c *gin.Context, transactionID int64)
 	DeleteFinanceTransaction(c *gin.Context, transactionID int64, params api.DeleteFinanceTransactionParams)
+	FetchFinanceBudgets(c *gin.Context, params api.FetchFinanceBudgetsParams)
 }
 
 type financeController struct {
@@ -24,6 +25,7 @@ type financeController struct {
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase
 	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase
 	deleteFinanceTransactionUseCase *financeusecase.DeleteFinanceTransactionUseCase
+	fetchFinanceBudgetsUseCase      *financeusecase.FetchFinanceBudgetsUseCase
 }
 
 func NewFinanceController(
@@ -31,12 +33,14 @@ func NewFinanceController(
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase,
 	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase,
 	deleteFinanceTransactionUseCase *financeusecase.DeleteFinanceTransactionUseCase,
+	fetchFinanceBudgetsUseCase *financeusecase.FetchFinanceBudgetsUseCase,
 ) FinanceController {
 	return &financeController{
 		fetchFinanceTransactionsUseCase: fetchFinanceTransactionsUseCase,
 		createFinanceTransactionUseCase: createFinanceTransactionUseCase,
 		updateFinanceTransactionUseCase: updateFinanceTransactionUseCase,
 		deleteFinanceTransactionUseCase: deleteFinanceTransactionUseCase,
+		fetchFinanceBudgetsUseCase:      fetchFinanceBudgetsUseCase,
 	}
 }
 
@@ -118,6 +122,23 @@ func (con *financeController) DeleteFinanceTransaction(c *gin.Context, transacti
 			return
 		}
 		common.IsErrorWithMessage(c, err, "Failed to delete finance transaction")
+		return
+	}
+
+	c.JSON(http.StatusOK, res)
+}
+
+// Get finance budget and monthly summary
+// (GET /finance/budgets)
+func (con *financeController) FetchFinanceBudgets(c *gin.Context, params api.FetchFinanceBudgetsParams) {
+	res, err := con.fetchFinanceBudgetsUseCase.Execute(c.Request.Context(), params.Month, params.MemberId)
+	if err != nil {
+		if errors.Is(err, financeusecase.ErrInvalidYearMonth) ||
+			errors.Is(err, financeusecase.ErrInvalidMemberID) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		common.IsErrorWithMessage(c, err, "Failed to fetch finance budgets")
 		return
 	}
 

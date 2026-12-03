@@ -10,3 +10,14 @@ type FinanceTransactionDto struct {
 	TransactionDate time.Time `gorm:"column:transaction_date"`
 	Note            *string   `gorm:"column:note"`
 }
+
+type FinanceBudgetDto struct {
+	ID           int64  `gorm:"column:id"`
+	MemberID     int64  `gorm:"column:member_id"`
+	MonthlyLimit uint64 `gorm:"column:monthly_limit"`
+}
+
+type FinanceMonthlySummaryDto struct {
+	TotalExpense int64 `gorm:"column:total_expense"`
+	TotalIncome  int64 `gorm:"column:total_income"`
+}

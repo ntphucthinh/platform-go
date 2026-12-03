@@ -295,6 +295,12 @@ func (con *ServerController) DeleteFinanceTransaction(c *gin.Context, transactio
 	con.financeController.DeleteFinanceTransaction(c, transactionID, params)
 }
 
+// FetchFinanceBudgets retrieves the monthly budget and summary for a member.
+// (GET /finance/budgets)
+func (con *ServerController) FetchFinanceBudgets(c *gin.Context, params api.FetchFinanceBudgetsParams) {
+	con.financeController.FetchFinanceBudgets(c, params)
+}
+
 // -----------------------------------------------------------------------------
 // Health APIs (HealthController)
 // -----------------------------------------------------------------------------

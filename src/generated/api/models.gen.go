@@ -324,6 +324,41 @@ type DeleteUploadsResponse struct {
 	Data []DeleteUploadResult `json:"data"`
 }
 
+// FetchFinanceBudgetsResponse defines model for FetchFinanceBudgetsResponse.
+type FetchFinanceBudgetsResponse struct {
+	Data FetchFinanceBudgetsResponseData `json:"data"`
+}
+
+// FetchFinanceBudgetsResponseData defines model for FetchFinanceBudgetsResponse_data.
+type FetchFinanceBudgetsResponseData struct {
+	Budget *FetchFinanceBudgetsResponseDataBudget `json:"budget"`
+
+	// Month Target month in YYYY-MM format
+	Month   string                                 `json:"month"`
+	Summary FetchFinanceBudgetsResponseDataSummary `json:"summary"`
+}
+
+// FetchFinanceBudgetsResponseDataBudget defines model for FetchFinanceBudgetsResponse_data_budget.
+type FetchFinanceBudgetsResponseDataBudget struct {
+	// Id Budget ID
+	Id int64 `json:"id"`
+
+	// MemberId Finance member ID
+	MemberId int64 `json:"memberId"`
+
+	// MonthlyLimit Monthly budget limit in VND
+	MonthlyLimit int64 `json:"monthlyLimit"`
+}
+
+// FetchFinanceBudgetsResponseDataSummary defines model for FetchFinanceBudgetsResponse_data_summary.
+type FetchFinanceBudgetsResponseDataSummary struct {
+	// TotalExpense Total expense amount in the target month
+	TotalExpense int64 `json:"totalExpense"`
+
+	// TotalIncome Total income amount in the target month
+	TotalIncome int64 `json:"totalIncome"`
+}
+
 // FetchFinanceTransactionsResponse defines model for FetchFinanceTransactionsResponse.
 type FetchFinanceTransactionsResponse struct {
 	Data FetchFinanceTransactionsResponseData `json:"data"`
@@ -1123,6 +1158,15 @@ type NotFound = MessageErrorResponse
 
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = MessageErrorResponse
+
+// FetchFinanceBudgetsParams defines parameters for FetchFinanceBudgets.
+type FetchFinanceBudgetsParams struct {
+	// Month Target month in YYYY-MM format
+	Month string `form:"month" json:"month"`
+
+	// MemberId Finance member ID
+	MemberId int64 `form:"memberId" json:"memberId"`
+}
 
 // FetchFinanceTransactionsParams defines parameters for FetchFinanceTransactions.
 type FetchFinanceTransactionsParams struct {

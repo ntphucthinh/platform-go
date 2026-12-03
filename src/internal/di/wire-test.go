@@ -96,6 +96,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 		financeusecase.NewCreateFinanceTransactionUseCase,
 		financeusecase.NewUpdateFinanceTransactionUseCase,
 		financeusecase.NewDeleteFinanceTransactionUseCase,
+		financeusecase.NewFetchFinanceBudgetsUseCase,
 		controller.NewUserController,
 		controller.NewHomestayController,
 		controller.NewTravelLocationController,

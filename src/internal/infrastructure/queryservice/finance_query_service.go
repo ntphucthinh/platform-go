@@ -2,6 +2,7 @@ package queryservice
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"gorm.io/gorm"
@@ -52,4 +53,58 @@ func (qs *FinanceQueryService) FetchTransactionsByMonthAndMember(
 	}
 
 	return results, nil
+}
+
+func (qs *FinanceQueryService) FetchBudgetByMonthAndMember(
+	ctx context.Context,
+	monthStart time.Time,
+	memberID int64,
+) (*qsdto.FinanceBudgetDto, error) {
+	var budget qsdto.FinanceBudgetDto
+
+	err := qs.db.WithContext(ctx).
+		Model(&dbmodel.FinanceBudget{}).
+		Select("id, member_id, monthly_limit").
+		Where("member_id = ?", memberID).
+		Where("budget_month = ?", monthStart.Format(time.DateOnly)).
+		First(&budget).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+
+		return nil, err
+	}
+
+	return &budget, nil
+}
+
+func (qs *FinanceQueryService) FetchMonthlySummaryByMember(
+	ctx context.Context,
+	startDate time.Time,
+	endDateExclusive time.Time,
+	memberID int64,
+) (qsdto.FinanceMonthlySummaryDto, error) {
+	var summary qsdto.FinanceMonthlySummaryDto
+
+	err := qs.db.WithContext(ctx).
+		Model(&dbmodel.FinanceTransaction{}).
+		Select(`
+            COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense,
+            COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS total_income
+        `).
+		Where("member_id = ?", memberID).
+		Where(
+			"transaction_date >= ? AND transaction_date < ?",
+			startDate.Format(time.DateOnly),
+			endDateExclusive.Format(time.DateOnly),
+		).
+		Scan(&summary).Error
+
+	if err != nil {
+		return qsdto.FinanceMonthlySummaryDto{}, err
+	}
+
+	return summary, nil
 }
