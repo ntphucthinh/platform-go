@@ -56,7 +56,7 @@ services:
       dockerfile: dockerfiles/go/platform/Dockerfile.go_local
     ports:
       - "8088:8080"
-      - "3458:2345" # Port for Delve debugger
+      - "3459:2345" # Port for Delve debugger
     volumes:
       - ./src:/go/app
     tty: true
@@ -90,7 +90,7 @@ services:
     restart: unless-stopped
     ports:
       - "8085:80"
-      - "8445:443"
+      - "8448:443"
     environment:
       STAGE: local
       DOMAINS: "api.platform.internal -> http://platform-api:8080, swagger.platform.internal -> http://platform-swagger-ui:8080"
