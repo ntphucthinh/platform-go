@@ -33,6 +33,7 @@ func NewDeleteFinanceTransactionUseCase(
 func (uc *DeleteFinanceTransactionUseCase) Execute(
 	ctx context.Context,
 	transactionID int64,
+	memberID int64,
 ) (*api.MessageOnlyResponse, error) {
 	if transactionID <= 0 {
 		return nil, ErrFinanceTransactionNotFound
@@ -41,12 +42,20 @@ func (uc *DeleteFinanceTransactionUseCase) Execute(
 	err := uc.db.Transaction(ctx, func(tx *gorm.DB) error {
 		txCtx := repository.WithTx(ctx, tx)
 
+		if err := uc.validateMemberID(txCtx, memberID); err != nil {
+			return err
+		}
+
 		existing, err := uc.financeTransactionRepo.FindFinanceTransactionByID(txCtx, transactionID)
 		if err != nil {
 			return err
 		}
 		if existing == nil {
 			return ErrFinanceTransactionNotFound
+		}
+
+		if err := existing.EnsureBelongsToMember(memberID); err != nil {
+			return err
 		}
 
 		return uc.financeTransactionRepo.DeleteFinanceTransactionByID(txCtx, transactionID)
@@ -58,4 +67,20 @@ func (uc *DeleteFinanceTransactionUseCase) Execute(
 	return &api.MessageOnlyResponse{
 		Message: DeleteFinanceTransactionUseCaseSuccessMessage,
 	}, nil
+}
+
+func (uc *DeleteFinanceTransactionUseCase) validateMemberID(ctx context.Context, memberID int64) error {
+	if memberID <= 0 {
+		return ErrInvalidMemberID
+	}
+
+	exists, err := uc.financeTransactionRepo.ExistsFinanceMemberByID(ctx, memberID)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return ErrInvalidMemberID
+	}
+
+	return nil
 }

@@ -18,6 +18,17 @@ func NewFinanceTransactionRepository(db DBInterface) financetransaction.FinanceT
 	return &financeTransactionRepository{db: db}
 }
 
+func (r *financeTransactionRepository) ExistsFinanceMemberByID(ctx context.Context, memberID int64) (bool, error) {
+	var count int64
+	if err := r.db.GetDBByCtx(ctx).
+		Model(&dbmodel.FinanceMember{}).
+		Where("id = ?", memberID).
+		Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
 func (r *financeTransactionRepository) FindFinanceTransactionByID(ctx context.Context, id int64) (*financetransaction.FinanceTransaction, error) {
 	var model dbmodel.FinanceTransaction
 	if err := r.db.GetDBByCtx(ctx).Where("id = ?", id).First(&model).Error; err != nil {
@@ -57,6 +68,20 @@ func (r *financeTransactionRepository) CreateFinanceTransaction(ctx context.Cont
 	tx.CreatedAt = model.CreatedAt
 	tx.UpdatedAt = model.UpdatedAt
 	return nil
+}
+
+func (r *financeTransactionRepository) UpdateFinanceTransaction(ctx context.Context, tx *financetransaction.FinanceTransaction) error {
+	updates := map[string]interface{}{
+		"type":             tx.Type,
+		"amount":           tx.Amount,
+		"category":         tx.Category,
+		"transaction_date": tx.TransactionDate,
+		"note":             tx.Note,
+	}
+	return r.db.GetDBByCtx(ctx).
+		Model(&dbmodel.FinanceTransaction{}).
+		Where("id = ? AND member_id = ?", tx.ID, tx.MemberID).
+		Updates(updates).Error
 }
 
 func (r *financeTransactionRepository) DeleteFinanceTransactionByID(ctx context.Context, id int64) error {

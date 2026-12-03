@@ -283,10 +283,16 @@ func (con *ServerController) CreateFinanceTransaction(c *gin.Context) {
 	con.financeController.CreateFinanceTransaction(c)
 }
 
+// UpdateFinanceTransaction updates an existing finance transaction by ID.
+// (PUT /finance/transactions/{transactionID})
+func (con *ServerController) UpdateFinanceTransaction(c *gin.Context, transactionID int64) {
+	con.financeController.UpdateFinanceTransaction(c, transactionID)
+}
+
 // DeleteFinanceTransaction soft-deletes a finance transaction by ID.
 // (DELETE /finance/transactions/{transactionID})
-func (con *ServerController) DeleteFinanceTransaction(c *gin.Context, transactionID int64) {
-	con.financeController.DeleteFinanceTransaction(c, transactionID)
+func (con *ServerController) DeleteFinanceTransaction(c *gin.Context, transactionID int64, params api.DeleteFinanceTransactionParams) {
+	con.financeController.DeleteFinanceTransaction(c, transactionID, params)
 }
 
 // -----------------------------------------------------------------------------

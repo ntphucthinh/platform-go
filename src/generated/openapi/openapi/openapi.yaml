@@ -848,7 +848,8 @@ paths:
       - finance
   /finance/transactions/{transactionID}:
     delete:
-      description: Soft-delete a finance transaction by ID.
+      description: Soft-delete a finance transaction by ID (must belong to the specified
+        memberId).
       operationId: deleteFinanceTransaction
       parameters:
       - example: 1
@@ -858,6 +859,14 @@ paths:
         schema:
           format: int64
           minimum: 1
+          type: integer
+      - description: Finance member ID that owns the transaction
+        example: 1
+        in: query
+        name: memberId
+        required: true
+        schema:
+          format: int64
           type: integer
       responses:
         "200":
@@ -869,6 +878,37 @@ paths:
       security:
       - AccessCookie: []
       summary: Delete a finance transaction
+      tags:
+      - finance
+    put:
+      description: Update an existing finance transaction by ID (must belong to memberId
+        in request body).
+      operationId: updateFinanceTransaction
+      parameters:
+      - example: 1
+        in: path
+        name: transactionID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFinanceTransactionRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageOnlyResponse"
+          description: Finance transaction updated successfully
+      security:
+      - AccessCookie: []
+      summary: Update a finance transaction
       tags:
       - finance
   /uploads:
@@ -2432,6 +2472,79 @@ components:
       properties:
         memberId:
           description: Finance member ID
+          example: 1
+          format: int64
+          type: integer
+          x-order: 1
+          x-go-name: MemberId
+          x-oapi-codegen-extra-tags:
+            binding: "required,validateFinanceMemberID"
+        type:
+          allOf:
+          - $ref: "#/components/schemas/FinanceTransactionType"
+          description: Transaction type (expense or income)
+          example: expense
+          x-order: 2
+          x-go-name: Type
+          x-oapi-codegen-extra-tags:
+            binding: "required,oneof=expense income"
+        amount:
+          description: Transaction amount in VND
+          example: 45000
+          format: int64
+          minimum: 1
+          type: integer
+          x-order: 3
+          x-go-name: Amount
+          x-oapi-codegen-extra-tags:
+            binding: "required,min=1"
+        category:
+          allOf:
+          - $ref: "#/components/schemas/FinanceTransactionCategory"
+          description: Transaction category
+          example: food
+          x-order: 4
+          x-go-name: Category
+          x-oapi-codegen-extra-tags:
+            binding: "required,oneof=food shopping utilities healthcare entertainment\
+              \ transport other_expense salary bonus investment other_income"
+        transactionDate:
+          description: Transaction date (YYYY-MM-DD)
+          example: 2026-11-26
+          format: date
+          type: string
+          x-order: 5
+          x-go-name: TransactionDate
+          x-oapi-codegen-extra-tags:
+            binding: required
+        note:
+          description: Optional transaction note
+          example: Cà phê muối cùng đồng nghiệp
+          maxLength: 500
+          nullable: true
+          type: string
+          x-order: 6
+          x-go-name: Note
+          x-oapi-codegen-extra-tags:
+            binding: "omitempty,max=500"
+      required:
+      - amount
+      - category
+      - memberId
+      - transactionDate
+      - type
+      type: object
+    UpdateFinanceTransactionRequest:
+      example:
+        memberId: 1
+        type: expense
+        amount: 45000
+        category: food
+        transactionDate: 2026-11-26
+        note: Cà phê muối cùng đồng nghiệp
+      properties:
+        memberId:
+          description: Finance member ID that owns the transaction
           example: 1
           format: int64
           type: integer

@@ -33,7 +33,10 @@ type ServerInterface interface {
 	CreateFinanceTransaction(c *gin.Context)
 	// Delete a finance transaction
 	// (DELETE /finance/transactions/{transactionID})
-	DeleteFinanceTransaction(c *gin.Context, transactionID int64)
+	DeleteFinanceTransaction(c *gin.Context, transactionID int64, params DeleteFinanceTransactionParams)
+	// Update a finance transaction
+	// (PUT /finance/transactions/{transactionID})
+	UpdateFinanceTransaction(c *gin.Context, transactionID int64)
 	// Health check
 	// (GET /health)
 	HealthCheck(c *gin.Context)
@@ -268,6 +271,24 @@ func (siw *ServerInterfaceWrapper) DeleteFinanceTransaction(c *gin.Context) {
 
 	c.Set(AccessCookieScopes, []string{})
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteFinanceTransactionParams
+
+	// ------------- Required query parameter "memberId" -------------
+
+	if paramValue := c.Query("memberId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Query argument memberId is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "memberId", c.Request.URL.Query(), &params.MemberId)
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter memberId: %w", err), http.StatusBadRequest)
+		return
+	}
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -275,7 +296,33 @@ func (siw *ServerInterfaceWrapper) DeleteFinanceTransaction(c *gin.Context) {
 		}
 	}
 
-	siw.Handler.DeleteFinanceTransaction(c, transactionID)
+	siw.Handler.DeleteFinanceTransaction(c, transactionID, params)
+}
+
+// UpdateFinanceTransaction operation middleware
+func (siw *ServerInterfaceWrapper) UpdateFinanceTransaction(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "transactionID" -------------
+	var transactionID int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "transactionID", c.Param("transactionID"), &transactionID, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter transactionID: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(AccessCookieScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UpdateFinanceTransaction(c, transactionID)
 }
 
 // HealthCheck operation middleware
@@ -1010,6 +1057,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/finance/transactions", wrapper.FetchFinanceTransactions)
 	router.POST(options.BaseURL+"/finance/transactions", wrapper.CreateFinanceTransaction)
 	router.DELETE(options.BaseURL+"/finance/transactions/:transactionID", wrapper.DeleteFinanceTransaction)
+	router.PUT(options.BaseURL+"/finance/transactions/:transactionID", wrapper.UpdateFinanceTransaction)
 	router.GET(options.BaseURL+"/health", wrapper.HealthCheck)
 	router.GET(options.BaseURL+"/homestays", wrapper.FetchHomestays)
 	router.POST(options.BaseURL+"/homestays", wrapper.CreateHomestay)

@@ -793,6 +793,27 @@ type TravelMemoryPhotoInput struct {
 	ImagePath string `binding:"required,max=255" json:"imagePath"`
 }
 
+// UpdateFinanceTransactionRequest defines model for UpdateFinanceTransactionRequest.
+type UpdateFinanceTransactionRequest struct {
+	// MemberId Finance member ID that owns the transaction
+	MemberId int64 `binding:"required,validateFinanceMemberID" json:"memberId"`
+
+	// Type Transaction type (expense or income)
+	Type FinanceTransactionType `binding:"required,oneof=expense income" json:"type"`
+
+	// Amount Transaction amount in VND
+	Amount int64 `binding:"required,min=1" json:"amount"`
+
+	// Category Transaction category
+	Category FinanceTransactionCategory `binding:"required,oneof=food shopping utilities healthcare entertainment transport other_expense salary bonus investment other_income" json:"category"`
+
+	// TransactionDate Transaction date (YYYY-MM-DD)
+	TransactionDate openapi_types.Date `binding:"required" json:"transactionDate"`
+
+	// Note Optional transaction note
+	Note *string `binding:"omitempty,max=500" json:"note"`
+}
+
 // UpdateHomestayImageInput defines model for UpdateHomestayImageInput.
 type UpdateHomestayImageInput struct {
 	// Id Existing image ID. Omit or set to null to create a new image.
@@ -1112,6 +1133,12 @@ type FetchFinanceTransactionsParams struct {
 	MemberId int64 `form:"memberId" json:"memberId"`
 }
 
+// DeleteFinanceTransactionParams defines parameters for DeleteFinanceTransaction.
+type DeleteFinanceTransactionParams struct {
+	// MemberId Finance member ID that owns the transaction
+	MemberId int64 `form:"memberId" json:"memberId"`
+}
+
 // FetchHomestaysParams defines parameters for FetchHomestays.
 type FetchHomestaysParams struct {
 	// Page Number of pages
@@ -1168,6 +1195,9 @@ type LoginJSONRequestBody = LoginRequest
 
 // CreateFinanceTransactionJSONRequestBody defines body for CreateFinanceTransaction for application/json ContentType.
 type CreateFinanceTransactionJSONRequestBody = CreateFinanceTransactionRequest
+
+// UpdateFinanceTransactionJSONRequestBody defines body for UpdateFinanceTransaction for application/json ContentType.
+type UpdateFinanceTransactionJSONRequestBody = UpdateFinanceTransactionRequest
 
 // CreateHomestayJSONRequestBody defines body for CreateHomestay for application/json ContentType.
 type CreateHomestayJSONRequestBody = CreateHomestayRequest

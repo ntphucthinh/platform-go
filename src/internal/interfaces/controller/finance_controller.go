@@ -15,23 +15,27 @@ import (
 type FinanceController interface {
 	FetchFinanceTransactions(c *gin.Context, params api.FetchFinanceTransactionsParams)
 	CreateFinanceTransaction(c *gin.Context)
-	DeleteFinanceTransaction(c *gin.Context, transactionID int64)
+	UpdateFinanceTransaction(c *gin.Context, transactionID int64)
+	DeleteFinanceTransaction(c *gin.Context, transactionID int64, params api.DeleteFinanceTransactionParams)
 }
 
 type financeController struct {
 	fetchFinanceTransactionsUseCase *financeusecase.FetchFinanceTransactionsUseCase
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase
+	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase
 	deleteFinanceTransactionUseCase *financeusecase.DeleteFinanceTransactionUseCase
 }
 
 func NewFinanceController(
 	fetchFinanceTransactionsUseCase *financeusecase.FetchFinanceTransactionsUseCase,
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase,
+	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase,
 	deleteFinanceTransactionUseCase *financeusecase.DeleteFinanceTransactionUseCase,
 ) FinanceController {
 	return &financeController{
 		fetchFinanceTransactionsUseCase: fetchFinanceTransactionsUseCase,
 		createFinanceTransactionUseCase: createFinanceTransactionUseCase,
+		updateFinanceTransactionUseCase: updateFinanceTransactionUseCase,
 		deleteFinanceTransactionUseCase: deleteFinanceTransactionUseCase,
 	}
 }
@@ -63,13 +67,7 @@ func (con *financeController) CreateFinanceTransaction(c *gin.Context) {
 
 	res, err := con.createFinanceTransactionUseCase.Execute(c.Request.Context(), request)
 	if err != nil {
-		if errors.Is(err, financetransaction.ErrInvalidMemberID) ||
-			errors.Is(err, financetransaction.ErrInvalidTransactionType) ||
-			errors.Is(err, financetransaction.ErrInvalidTransactionCategory) ||
-			errors.Is(err, financetransaction.ErrCategoryTypeMismatch) ||
-			errors.Is(err, financetransaction.ErrInvalidAmount) ||
-			errors.Is(err, financetransaction.ErrInvalidTransactionDate) ||
-			errors.Is(err, financetransaction.ErrNoteTooLong) {
+		if isDomainFinanceTransactionValidationError(err) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
@@ -80,13 +78,43 @@ func (con *financeController) CreateFinanceTransaction(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
-// Delete a finance transaction
-// (DELETE /finance/transactions/{transactionID})
-func (con *financeController) DeleteFinanceTransaction(c *gin.Context, transactionID int64) {
-	res, err := con.deleteFinanceTransactionUseCase.Execute(c.Request.Context(), transactionID)
+// Update a finance transaction
+// (PUT /finance/transactions/{transactionID})
+func (con *financeController) UpdateFinanceTransaction(c *gin.Context, transactionID int64) {
+	var request api.UpdateFinanceTransactionRequest
+	if err := common.BindJSON(c, &request); err != nil {
+		return
+	}
+
+	res, err := con.updateFinanceTransactionUseCase.Execute(c.Request.Context(), transactionID, request)
 	if err != nil {
 		if errors.Is(err, financeusecase.ErrFinanceTransactionNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Finance transaction not found"})
+			return
+		}
+		if isDomainFinanceTransactionValidationError(err) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		common.IsErrorWithMessage(c, err, "Failed to update finance transaction")
+		return
+	}
+
+	c.JSON(http.StatusOK, res)
+}
+
+// Delete a finance transaction
+// (DELETE /finance/transactions/{transactionID})
+func (con *financeController) DeleteFinanceTransaction(c *gin.Context, transactionID int64, params api.DeleteFinanceTransactionParams) {
+	res, err := con.deleteFinanceTransactionUseCase.Execute(c.Request.Context(), transactionID, params.MemberId)
+	if err != nil {
+		if errors.Is(err, financeusecase.ErrFinanceTransactionNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Finance transaction not found"})
+			return
+		}
+		if errors.Is(err, financeusecase.ErrInvalidMemberID) ||
+			isDomainFinanceTransactionValidationError(err) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
 		common.IsErrorWithMessage(c, err, "Failed to delete finance transaction")
@@ -94,4 +122,15 @@ func (con *financeController) DeleteFinanceTransaction(c *gin.Context, transacti
 	}
 
 	c.JSON(http.StatusOK, res)
+}
+
+func isDomainFinanceTransactionValidationError(err error) bool {
+	return errors.Is(err, financetransaction.ErrInvalidMemberID) ||
+		errors.Is(err, financetransaction.ErrTransactionMemberMismatch) ||
+		errors.Is(err, financetransaction.ErrInvalidTransactionType) ||
+		errors.Is(err, financetransaction.ErrInvalidTransactionCategory) ||
+		errors.Is(err, financetransaction.ErrCategoryTypeMismatch) ||
+		errors.Is(err, financetransaction.ErrInvalidAmount) ||
+		errors.Is(err, financetransaction.ErrInvalidTransactionDate) ||
+		errors.Is(err, financetransaction.ErrNoteTooLong)
 }

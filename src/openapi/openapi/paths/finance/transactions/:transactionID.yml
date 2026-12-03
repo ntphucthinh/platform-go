@@ -1,5 +1,5 @@
-delete:
-  operationId: deleteFinanceTransaction
+put:
+  operationId: updateFinanceTransaction
   parameters:
     - name: transactionID
       in: path
@@ -11,8 +11,46 @@ delete:
       example: 1
   tags:
     - finance
+  summary: Update a finance transaction
+  description: Update an existing finance transaction by ID (must belong to memberId in request body).
+  security:
+    - AccessCookie: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../../components/schemas/finance/transactions/:transactionID.yml#/UpdateFinanceTransactionRequest"
+  responses:
+    "200":
+      description: Finance transaction updated successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/common/message.yml#/MessageOnlyResponse"
+delete:
+  operationId: deleteFinanceTransaction
+  parameters:
+    - name: transactionID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 1
+    - name: memberId
+      in: query
+      required: true
+      description: Finance member ID that owns the transaction
+      schema:
+        type: integer
+        format: int64
+      example: 1
+  tags:
+    - finance
   summary: Delete a finance transaction
-  description: Soft-delete a finance transaction by ID.
+  description: Soft-delete a finance transaction by ID (must belong to the specified memberId).
   security:
     - AccessCookie: []
   responses:

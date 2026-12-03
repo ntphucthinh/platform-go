@@ -29,6 +29,7 @@ const (
 
 var (
 	ErrInvalidMemberID            = errors.New("invalid finance member ID")
+	ErrTransactionMemberMismatch  = errors.New("finance transaction does not belong to the specified member")
 	ErrInvalidTransactionType     = errors.New("invalid finance transaction type")
 	ErrInvalidTransactionCategory = errors.New("invalid finance transaction category")
 	ErrCategoryTypeMismatch       = errors.New("transaction category does not match transaction type")
@@ -74,26 +75,37 @@ func NewFinanceTransaction(
 	transactionDate time.Time,
 	note *string,
 ) (FinanceTransaction, error) {
-	tx := FinanceTransaction{}
-	if err := tx.Update(memberID, txType, amount, category, transactionDate, note); err != nil {
+	if memberID <= 0 {
+		return FinanceTransaction{}, ErrInvalidMemberID
+	}
+
+	tx := FinanceTransaction{
+		MemberID: memberID,
+	}
+	if err := tx.Update(txType, amount, category, transactionDate, note); err != nil {
 		return FinanceTransaction{}, err
 	}
 
 	return tx, nil
 }
 
+func (t *FinanceTransaction) EnsureBelongsToMember(memberID int64) error {
+	if memberID <= 0 {
+		return ErrInvalidMemberID
+	}
+	if t.MemberID != memberID {
+		return ErrTransactionMemberMismatch
+	}
+	return nil
+}
+
 func (t *FinanceTransaction) Update(
-	memberID int64,
 	txType string,
 	amount int64,
 	category string,
 	transactionDate time.Time,
 	note *string,
 ) error {
-	if memberID <= 0 {
-		return ErrInvalidMemberID
-	}
-
 	normalizedType := strings.TrimSpace(txType)
 	normalizedCategory := strings.TrimSpace(category)
 
@@ -115,7 +127,6 @@ func (t *FinanceTransaction) Update(
 		return ErrNoteTooLong
 	}
 
-	t.MemberID = memberID
 	t.Type = normalizedType
 	t.Amount = uint64(amount)
 	t.Category = normalizedCategory

@@ -160,6 +160,8 @@ components:
       $ref: "./components/schemas/finance/transactions/index.yml#/FetchFinanceTransactionsResponse"
     CreateFinanceTransactionRequest:
       $ref: "./components/schemas/finance/transactions/index.yml#/CreateFinanceTransactionRequest"
+    UpdateFinanceTransactionRequest:
+      $ref: "./components/schemas/finance/transactions/:transactionID.yml#/UpdateFinanceTransactionRequest"
     MessageOnlyResponse:
       $ref: "./components/schemas/common/message.yml#/MessageOnlyResponse"
     ValidationErrorResponse:

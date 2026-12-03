@@ -95,6 +95,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		itineraryusecase.NewDeleteItineraryUseCase,
 		financeusecase.NewFetchFinanceTransactionsUseCase,
 		financeusecase.NewCreateFinanceTransactionUseCase,
+		financeusecase.NewUpdateFinanceTransactionUseCase,
 		financeusecase.NewDeleteFinanceTransactionUseCase,
 		controller.NewUserController,
 		controller.NewAuthController,
