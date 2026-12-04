@@ -74,6 +74,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
 	financeQueryService := queryservice.NewFinanceQueryService(db)
+	fetchFinanceOverviewUseCase := usecase6.NewFetchFinanceOverviewUseCase(financeQueryService)
 	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
 	financeTransactionRepository := repository.NewFinanceTransactionRepository(dbInterface)
 	createFinanceTransactionUseCase := usecase6.NewCreateFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
@@ -84,7 +85,7 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	createFinanceBudgetUseCase := usecase6.NewCreateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
 	updateFinanceBudgetUseCase := usecase6.NewUpdateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
 	deleteFinanceBudgetUseCase := usecase6.NewDeleteFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
-	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase, createFinanceBudgetUseCase, updateFinanceBudgetUseCase, deleteFinanceBudgetUseCase)
+	financeController := controller.NewFinanceController(fetchFinanceOverviewUseCase, fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase, createFinanceBudgetUseCase, updateFinanceBudgetUseCase, deleteFinanceBudgetUseCase)
 	healthController := controller.NewHealthController()
 	testHandlerSet := &TestHandlerSet{
 		Handler:               userController,

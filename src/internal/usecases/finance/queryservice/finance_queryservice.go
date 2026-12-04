@@ -12,4 +12,6 @@ type FinanceQueryService interface {
 	FetchTransactionsByMonthAndMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) ([]qsdto.FinanceTransactionDto, error)
 	FetchBudgetByMonthAndMember(ctx context.Context, monthStart time.Time, memberID int64) (*qsdto.FinanceBudgetDto, error)
 	FetchMonthlySummaryByMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) (qsdto.FinanceMonthlySummaryDto, error)
+	FetchExpenseCategoryBreakdownByMonthAndMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64) ([]qsdto.FinanceCategoryBreakdownDto, error)
+	FetchRecentTransactionsByMonthAndMember(ctx context.Context, startDate time.Time, endDateExclusive time.Time, memberID int64, limit int) ([]qsdto.FinanceRecentTransactionDto, error)
 }

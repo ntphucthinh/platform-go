@@ -92,7 +92,8 @@ func (qs *FinanceQueryService) FetchMonthlySummaryByMember(
 		Model(&dbmodel.FinanceTransaction{}).
 		Select(`
             COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense,
-            COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS total_income
+            COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS total_income,
+            COUNT(*) AS transaction_count
         `).
 		Where("member_id = ?", memberID).
 		Where(
@@ -107,4 +108,58 @@ func (qs *FinanceQueryService) FetchMonthlySummaryByMember(
 	}
 
 	return summary, nil
+}
+
+func (qs *FinanceQueryService) FetchExpenseCategoryBreakdownByMonthAndMember(
+	ctx context.Context,
+	startDate time.Time,
+	endDateExclusive time.Time,
+	memberID int64,
+) ([]qsdto.FinanceCategoryBreakdownDto, error) {
+	var results []qsdto.FinanceCategoryBreakdownDto
+	err := qs.db.WithContext(ctx).
+		Model(&dbmodel.FinanceTransaction{}).
+		Select("category, COALESCE(SUM(amount), 0) AS total_amount, COUNT(*) AS transaction_count").
+		Where("member_id = ?", memberID).
+		Where("type = ?", "expense").
+		Where(
+			"transaction_date >= ? AND transaction_date < ?",
+			startDate.Format(time.DateOnly),
+			endDateExclusive.Format(time.DateOnly),
+		).
+		Group("category").
+		Order("total_amount DESC, category ASC").
+		Scan(&results).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return results, nil
+}
+
+func (qs *FinanceQueryService) FetchRecentTransactionsByMonthAndMember(
+	ctx context.Context,
+	startDate time.Time,
+	endDateExclusive time.Time,
+	memberID int64,
+	limit int,
+) ([]qsdto.FinanceRecentTransactionDto, error) {
+	var results []qsdto.FinanceRecentTransactionDto
+	err := qs.db.WithContext(ctx).
+		Model(&dbmodel.FinanceTransaction{}).
+		Select("type, amount, category, note, transaction_date, created_at").
+		Where("member_id = ?", memberID).
+		Where(
+			"transaction_date >= ? AND transaction_date < ?",
+			startDate.Format(time.DateOnly),
+			endDateExclusive.Format(time.DateOnly),
+		).
+		Order("transaction_date DESC, created_at DESC, id DESC").
+		Limit(limit).
+		Find(&results).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return results, nil
 }

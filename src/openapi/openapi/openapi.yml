@@ -78,6 +78,8 @@ paths:
     $ref: "./paths/selections/finance_members.yml"
 
   # Finance
+  /finance/overview:
+    $ref: "./paths/finance/overview/index.yml"
   /finance/transactions:
     $ref: "./paths/finance/transactions/index.yml"
   /finance/transactions/{transactionID}:
@@ -160,6 +162,8 @@ components:
       $ref: "./components/schemas/enum/finance_transaction_type.yml#/FinanceTransactionType"
     FinanceTransactionCategory:
       $ref: "./components/schemas/enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+    FetchFinanceOverviewResponse:
+      $ref: "./components/schemas/finance/overview/index.yml#/FetchFinanceOverviewResponse"
     FetchFinanceTransactionsResponse:
       $ref: "./components/schemas/finance/transactions/index.yml#/FetchFinanceTransactionsResponse"
     CreateFinanceTransactionRequest:

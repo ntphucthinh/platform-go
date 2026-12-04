@@ -81,6 +81,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
 	financeQueryService := queryservice.NewFinanceQueryService(db)
+	fetchFinanceOverviewUseCase := usecase6.NewFetchFinanceOverviewUseCase(financeQueryService)
 	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)
 	financeTransactionRepository := repository.NewFinanceTransactionRepository(dbInterface)
 	createFinanceTransactionUseCase := usecase6.NewCreateFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
@@ -91,7 +92,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 	createFinanceBudgetUseCase := usecase6.NewCreateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
 	updateFinanceBudgetUseCase := usecase6.NewUpdateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
 	deleteFinanceBudgetUseCase := usecase6.NewDeleteFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
-	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase, createFinanceBudgetUseCase, updateFinanceBudgetUseCase, deleteFinanceBudgetUseCase)
+	financeController := controller.NewFinanceController(fetchFinanceOverviewUseCase, fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase, createFinanceBudgetUseCase, updateFinanceBudgetUseCase, deleteFinanceBudgetUseCase)
 	healthController := controller.NewHealthController()
 	serverController := controller.NewServerController(userController, authController, homestayController, travelLocationController, travelMemoryController, uploadController, selectionController, itineraryController, financeController, healthController)
 	application := &Application{

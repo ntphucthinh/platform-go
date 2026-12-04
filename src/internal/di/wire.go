@@ -94,6 +94,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		itineraryusecase.NewCreateItineraryUseCase,
 		itineraryusecase.NewUpdateItineraryUseCase,
 		itineraryusecase.NewDeleteItineraryUseCase,
+		financeusecase.NewFetchFinanceOverviewUseCase,
 		financeusecase.NewFetchFinanceTransactionsUseCase,
 		financeusecase.NewCreateFinanceTransactionUseCase,
 		financeusecase.NewUpdateFinanceTransactionUseCase,

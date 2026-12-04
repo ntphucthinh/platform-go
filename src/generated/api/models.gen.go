@@ -371,6 +371,109 @@ type FetchFinanceBudgetsResponseDataSummary struct {
 	TotalIncome int64 `json:"totalIncome"`
 }
 
+// FetchFinanceOverviewResponse defines model for FetchFinanceOverviewResponse.
+type FetchFinanceOverviewResponse struct {
+	Data FetchFinanceOverviewResponseData `json:"data"`
+}
+
+// FetchFinanceOverviewResponseData defines model for FetchFinanceOverviewResponse_data.
+type FetchFinanceOverviewResponseData struct {
+	Budget            FetchFinanceOverviewResponseDataBudget                   `json:"budget"`
+	CategoryBreakdown []FetchFinanceOverviewResponseDataCategoryBreakdownInner `json:"categoryBreakdown"`
+
+	// Month Target month in YYYY-MM format
+	Month              string                                                    `json:"month"`
+	RecentTransactions []FetchFinanceOverviewResponseDataRecentTransactionsInner `json:"recentTransactions"`
+	Summary            FetchFinanceOverviewResponseDataSummary                   `json:"summary"`
+}
+
+// FetchFinanceOverviewResponseDataBudget defines model for FetchFinanceOverviewResponse_data_budget.
+type FetchFinanceOverviewResponseDataBudget struct {
+	// HasBudget Whether a budget is configured for the target month
+	HasBudget bool `json:"hasBudget"`
+
+	// MonthlyLimit Configured monthly limit or null if not set
+	MonthlyLimit *int64 `json:"monthlyLimit"`
+
+	// RemainingAmount Remaining budget (monthlyLimit - spentAmount) or null if not set
+	RemainingAmount *int64 `json:"remainingAmount"`
+
+	// SpentAmount Total spent amount in the target month
+	SpentAmount int64 `json:"spentAmount"`
+}
+
+// FetchFinanceOverviewResponseDataCategoryBreakdownInner defines model for FetchFinanceOverviewResponse_data_categoryBreakdown_inner.
+type FetchFinanceOverviewResponseDataCategoryBreakdownInner struct {
+	// Category Danh mục giao dịch:
+	// - food: Ăn uống
+	// - shopping: Mua sắm
+	// - utilities: Tiện ích
+	// - healthcare: Chăm sóc sức khỏe
+	// - entertainment: Giải trí
+	// - transport: Di chuyển
+	// - other_expense: Chi phí khác
+	// - salary: Lương
+	// - bonus: Thưởng
+	// - investment: Đầu tư
+	// - other_income: Thu nhập khác
+	Category FinanceTransactionCategory `json:"category"`
+
+	// TotalAmount Total expense amount for this category
+	TotalAmount int64 `json:"totalAmount"`
+
+	// TransactionCount Number of expense transactions in this category
+	TransactionCount int `json:"transactionCount"`
+}
+
+// FetchFinanceOverviewResponseDataRecentTransactionsInner defines model for FetchFinanceOverviewResponse_data_recentTransactions_inner.
+type FetchFinanceOverviewResponseDataRecentTransactionsInner struct {
+	// Amount Transaction amount in VND
+	Amount int64 `json:"amount"`
+
+	// Category Danh mục giao dịch:
+	// - food: Ăn uống
+	// - shopping: Mua sắm
+	// - utilities: Tiện ích
+	// - healthcare: Chăm sóc sức khỏe
+	// - entertainment: Giải trí
+	// - transport: Di chuyển
+	// - other_expense: Chi phí khác
+	// - salary: Lương
+	// - bonus: Thưởng
+	// - investment: Đầu tư
+	// - other_income: Thu nhập khác
+	Category FinanceTransactionCategory `json:"category"`
+
+	// CreatedAt Creation timestamp (RFC3339)
+	CreatedAt string `json:"createdAt"`
+
+	// Date Transaction date (YYYY-MM-DD)
+	Date string `json:"date"`
+
+	// Note Transaction note
+	Note *string `json:"note"`
+
+	// Type Loại giao dịch:
+	// - expense: Chi tiêu
+	// - income: Thu nhập
+	Type FinanceTransactionType `json:"type"`
+}
+
+// FetchFinanceOverviewResponseDataSummary defines model for FetchFinanceOverviewResponse_data_summary.
+type FetchFinanceOverviewResponseDataSummary struct {
+	// NetBalance Net balance (totalIncome - totalExpense)
+	NetBalance int64 `json:"netBalance"`
+
+	// TotalExpense Total expense amount in the target month
+	TotalExpense int64 `json:"totalExpense"`
+
+	// TotalIncome Total income amount in the target month
+	TotalIncome int64 `json:"totalIncome"`
+
+	// TransactionCount Total number of transactions in the target month
+	TransactionCount int `json:"transactionCount"`
+}
+
 // FetchFinanceTransactionsResponse defines model for FetchFinanceTransactionsResponse.
 type FetchFinanceTransactionsResponse struct {
 	Data FetchFinanceTransactionsResponseData `json:"data"`
@@ -1192,6 +1295,15 @@ type FetchFinanceBudgetsParams struct {
 // DeleteFinanceBudgetParams defines parameters for DeleteFinanceBudget.
 type DeleteFinanceBudgetParams struct {
 	// MemberId Finance member ID that owns the budget
+	MemberId int64 `form:"memberId" json:"memberId"`
+}
+
+// FetchFinanceOverviewParams defines parameters for FetchFinanceOverview.
+type FetchFinanceOverviewParams struct {
+	// Month Target month in YYYY-MM format
+	Month string `form:"month" json:"month"`
+
+	// MemberId Finance member ID
 	MemberId int64 `form:"memberId" json:"memberId"`
 }
 

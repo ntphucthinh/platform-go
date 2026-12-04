@@ -14,6 +14,7 @@ import (
 )
 
 type FinanceController interface {
+	FetchFinanceOverview(c *gin.Context, params api.FetchFinanceOverviewParams)
 	FetchFinanceTransactions(c *gin.Context, params api.FetchFinanceTransactionsParams)
 	CreateFinanceTransaction(c *gin.Context)
 	UpdateFinanceTransaction(c *gin.Context, transactionID int64)
@@ -25,6 +26,7 @@ type FinanceController interface {
 }
 
 type financeController struct {
+	fetchFinanceOverviewUseCase     *financeusecase.FetchFinanceOverviewUseCase
 	fetchFinanceTransactionsUseCase *financeusecase.FetchFinanceTransactionsUseCase
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase
 	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase
@@ -36,6 +38,7 @@ type financeController struct {
 }
 
 func NewFinanceController(
+	fetchFinanceOverviewUseCase *financeusecase.FetchFinanceOverviewUseCase,
 	fetchFinanceTransactionsUseCase *financeusecase.FetchFinanceTransactionsUseCase,
 	createFinanceTransactionUseCase *financeusecase.CreateFinanceTransactionUseCase,
 	updateFinanceTransactionUseCase *financeusecase.UpdateFinanceTransactionUseCase,
@@ -46,6 +49,7 @@ func NewFinanceController(
 	deleteFinanceBudgetUseCase *financeusecase.DeleteFinanceBudgetUseCase,
 ) FinanceController {
 	return &financeController{
+		fetchFinanceOverviewUseCase:     fetchFinanceOverviewUseCase,
 		fetchFinanceTransactionsUseCase: fetchFinanceTransactionsUseCase,
 		createFinanceTransactionUseCase: createFinanceTransactionUseCase,
 		updateFinanceTransactionUseCase: updateFinanceTransactionUseCase,
@@ -55,6 +59,23 @@ func NewFinanceController(
 		updateFinanceBudgetUseCase:      updateFinanceBudgetUseCase,
 		deleteFinanceBudgetUseCase:      deleteFinanceBudgetUseCase,
 	}
+}
+
+// Get finance overview for a month and member
+// (GET /finance/overview)
+func (con *financeController) FetchFinanceOverview(c *gin.Context, params api.FetchFinanceOverviewParams) {
+	res, err := con.fetchFinanceOverviewUseCase.Execute(c.Request.Context(), params.Month, params.MemberId)
+	if err != nil {
+		if errors.Is(err, financeusecase.ErrInvalidYearMonth) ||
+			errors.Is(err, financeusecase.ErrInvalidMemberID) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		common.IsErrorWithMessage(c, err, "Failed to fetch finance overview")
+		return
+	}
+
+	c.JSON(http.StatusOK, res)
 }
 
 // Get finance transactions by month and member

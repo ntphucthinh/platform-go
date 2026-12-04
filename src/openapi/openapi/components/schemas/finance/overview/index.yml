@@ -1,0 +1,128 @@
+FetchFinanceOverviewResponse:
+  type: object
+  properties:
+    data:
+      type: object
+      properties:
+        month:
+          type: string
+          description: "Target month in YYYY-MM format"
+          example: "2026-11"
+        summary:
+          type: object
+          properties:
+            totalExpense:
+              type: integer
+              format: int64
+              description: "Total expense amount in the target month"
+              example: 12630000
+            totalIncome:
+              type: integer
+              format: int64
+              description: "Total income amount in the target month"
+              example: 32200000
+            netBalance:
+              type: integer
+              format: int64
+              description: "Net balance (totalIncome - totalExpense)"
+              example: 19570000
+            transactionCount:
+              type: integer
+              description: "Total number of transactions in the target month"
+              example: 6
+          required:
+            - totalExpense
+            - totalIncome
+            - netBalance
+            - transactionCount
+        budget:
+          type: object
+          properties:
+            hasBudget:
+              type: boolean
+              description: "Whether a budget is configured for the target month"
+              example: false
+            monthlyLimit:
+              type: integer
+              format: int64
+              nullable: true
+              description: "Configured monthly limit or null if not set"
+              example: 15000000
+            spentAmount:
+              type: integer
+              format: int64
+              description: "Total spent amount in the target month"
+              example: 12630000
+            remainingAmount:
+              type: integer
+              format: int64
+              nullable: true
+              description: "Remaining budget (monthlyLimit - spentAmount) or null if not set"
+              example: 2370000
+          required:
+            - hasBudget
+            - monthlyLimit
+            - spentAmount
+            - remainingAmount
+        categoryBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                $ref: "../../enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+              totalAmount:
+                type: integer
+                format: int64
+                description: "Total expense amount for this category"
+                example: 4040000
+              transactionCount:
+                type: integer
+                description: "Number of expense transactions in this category"
+                example: 6
+            required:
+              - category
+              - totalAmount
+              - transactionCount
+        recentTransactions:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                $ref: "../../enum/finance_transaction_type.yml#/FinanceTransactionType"
+              amount:
+                type: integer
+                format: int64
+                description: "Transaction amount in VND"
+                example: 45000
+              category:
+                $ref: "../../enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+              note:
+                type: string
+                nullable: true
+                description: "Transaction note"
+                example: "Cà phê muối cùng đồng nghiệp"
+              date:
+                type: string
+                description: "Transaction date (YYYY-MM-DD)"
+                example: "2026-11-26"
+              createdAt:
+                type: string
+                description: "Creation timestamp (RFC3339)"
+                example: "2026-11-26T09:15:00+07:00"
+            required:
+              - type
+              - amount
+              - category
+              - note
+              - date
+              - createdAt
+      required:
+        - month
+        - summary
+        - budget
+        - categoryBreakdown
+        - recentTransactions
+  required:
+    - data

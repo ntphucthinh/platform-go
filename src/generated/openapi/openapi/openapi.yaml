@@ -792,6 +792,39 @@ paths:
       summary: Get finance members for selection
       tags:
       - selection
+  /finance/overview:
+    get:
+      description: "Retrieve monthly summary, budget status, expense category breakdown,\
+        \ and the 5 most recent transactions for a member."
+      operationId: fetchFinanceOverview
+      parameters:
+      - description: Target month in YYYY-MM format
+        example: 2026-11
+        in: query
+        name: month
+        required: true
+        schema:
+          type: string
+      - description: Finance member ID
+        example: 1
+        in: query
+        name: memberId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FetchFinanceOverviewResponse"
+          description: Finance overview retrieved successfully
+      security:
+      - AccessCookie: []
+      summary: Get finance overview for a month and member
+      tags:
+      - finance
   /finance/transactions:
     get:
       description: Retrieve monthly transaction statistics and daily calendar grouped
@@ -2550,6 +2583,46 @@ components:
       - FinanceTransactionCategoryBonus
       - FinanceTransactionCategoryInvestment
       - FinanceTransactionCategoryOtherIncome
+    FetchFinanceOverviewResponse:
+      example:
+        data:
+          month: 2026-11
+          summary:
+            totalExpense: 12630000
+            totalIncome: 32200000
+            netBalance: 19570000
+            transactionCount: 6
+          budget:
+            hasBudget: false
+            monthlyLimit: 15000000
+            spentAmount: 12630000
+            remainingAmount: 2370000
+          categoryBreakdown:
+          - category: food
+            totalAmount: 4040000
+            transactionCount: 6
+          - category: food
+            totalAmount: 4040000
+            transactionCount: 6
+          recentTransactions:
+          - type: expense
+            amount: 45000
+            category: null
+            note: Cà phê muối cùng đồng nghiệp
+            date: 2026-11-26
+            createdAt: 2026-11-26T09:15:00+07:00
+          - type: expense
+            amount: 45000
+            category: null
+            note: Cà phê muối cùng đồng nghiệp
+            date: 2026-11-26
+            createdAt: 2026-11-26T09:15:00+07:00
+      properties:
+        data:
+          $ref: "#/components/schemas/FetchFinanceOverviewResponse_data"
+      required:
+      - data
+      type: object
     FetchFinanceTransactionsResponse:
       example:
         data:
@@ -5255,6 +5328,191 @@ components:
       required:
       - id
       - name
+      type: object
+    FetchFinanceOverviewResponse_data_summary:
+      example:
+        totalExpense: 12630000
+        totalIncome: 32200000
+        netBalance: 19570000
+        transactionCount: 6
+      properties:
+        totalExpense:
+          description: Total expense amount in the target month
+          example: 12630000
+          format: int64
+          type: integer
+        totalIncome:
+          description: Total income amount in the target month
+          example: 32200000
+          format: int64
+          type: integer
+        netBalance:
+          description: Net balance (totalIncome - totalExpense)
+          example: 19570000
+          format: int64
+          type: integer
+        transactionCount:
+          description: Total number of transactions in the target month
+          example: 6
+          type: integer
+      required:
+      - netBalance
+      - totalExpense
+      - totalIncome
+      - transactionCount
+      type: object
+    FetchFinanceOverviewResponse_data_budget:
+      example:
+        hasBudget: false
+        monthlyLimit: 15000000
+        spentAmount: 12630000
+        remainingAmount: 2370000
+      properties:
+        hasBudget:
+          description: Whether a budget is configured for the target month
+          example: false
+          type: boolean
+        monthlyLimit:
+          description: Configured monthly limit or null if not set
+          example: 15000000
+          format: int64
+          nullable: true
+          type: integer
+        spentAmount:
+          description: Total spent amount in the target month
+          example: 12630000
+          format: int64
+          type: integer
+        remainingAmount:
+          description: Remaining budget (monthlyLimit - spentAmount) or null if not
+            set
+          example: 2370000
+          format: int64
+          nullable: true
+          type: integer
+      required:
+      - hasBudget
+      - monthlyLimit
+      - remainingAmount
+      - spentAmount
+      type: object
+    FetchFinanceOverviewResponse_data_categoryBreakdown_inner:
+      example:
+        category: food
+        totalAmount: 4040000
+        transactionCount: 6
+      properties:
+        category:
+          $ref: "#/components/schemas/FinanceTransactionCategory"
+        totalAmount:
+          description: Total expense amount for this category
+          example: 4040000
+          format: int64
+          type: integer
+        transactionCount:
+          description: Number of expense transactions in this category
+          example: 6
+          type: integer
+      required:
+      - category
+      - totalAmount
+      - transactionCount
+      type: object
+    FetchFinanceOverviewResponse_data_recentTransactions_inner:
+      example:
+        type: expense
+        amount: 45000
+        category: null
+        note: Cà phê muối cùng đồng nghiệp
+        date: 2026-11-26
+        createdAt: 2026-11-26T09:15:00+07:00
+      properties:
+        type:
+          $ref: "#/components/schemas/FinanceTransactionType"
+        amount:
+          description: Transaction amount in VND
+          example: 45000
+          format: int64
+          type: integer
+        category:
+          $ref: "#/components/schemas/FinanceTransactionCategory"
+        note:
+          description: Transaction note
+          example: Cà phê muối cùng đồng nghiệp
+          nullable: true
+          type: string
+        date:
+          description: Transaction date (YYYY-MM-DD)
+          example: 2026-11-26
+          type: string
+        createdAt:
+          description: Creation timestamp (RFC3339)
+          example: 2026-11-26T09:15:00+07:00
+          type: string
+      required:
+      - amount
+      - category
+      - createdAt
+      - date
+      - note
+      - type
+      type: object
+    FetchFinanceOverviewResponse_data:
+      example:
+        month: 2026-11
+        summary:
+          totalExpense: 12630000
+          totalIncome: 32200000
+          netBalance: 19570000
+          transactionCount: 6
+        budget:
+          hasBudget: false
+          monthlyLimit: 15000000
+          spentAmount: 12630000
+          remainingAmount: 2370000
+        categoryBreakdown:
+        - category: food
+          totalAmount: 4040000
+          transactionCount: 6
+        - category: food
+          totalAmount: 4040000
+          transactionCount: 6
+        recentTransactions:
+        - type: expense
+          amount: 45000
+          category: null
+          note: Cà phê muối cùng đồng nghiệp
+          date: 2026-11-26
+          createdAt: 2026-11-26T09:15:00+07:00
+        - type: expense
+          amount: 45000
+          category: null
+          note: Cà phê muối cùng đồng nghiệp
+          date: 2026-11-26
+          createdAt: 2026-11-26T09:15:00+07:00
+      properties:
+        month:
+          description: Target month in YYYY-MM format
+          example: 2026-11
+          type: string
+        summary:
+          $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_summary"
+        budget:
+          $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_budget"
+        categoryBreakdown:
+          items:
+            $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_categoryBreakdown_inner"
+          type: array
+        recentTransactions:
+          items:
+            $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_recentTransactions_inner"
+          type: array
+      required:
+      - budget
+      - categoryBreakdown
+      - month
+      - recentTransactions
+      - summary
       type: object
     FetchFinanceTransactionsResponse_data_monthlyStats:
       example:

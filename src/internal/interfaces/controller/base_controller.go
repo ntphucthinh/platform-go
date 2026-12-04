@@ -271,6 +271,12 @@ func (con *ServerController) DeleteItinerary(c *gin.Context, itineraryID int64) 
 // Finance APIs (FinanceController)
 // -----------------------------------------------------------------------------
 
+// FetchFinanceOverview retrieves monthly overview stats, budget, category breakdown, and recent transactions.
+// (GET /finance/overview)
+func (con *ServerController) FetchFinanceOverview(c *gin.Context, params api.FetchFinanceOverviewParams) {
+	con.financeController.FetchFinanceOverview(c, params)
+}
+
 // FetchFinanceTransactions retrieves monthly transaction stats and daily grouped transactions.
 // (GET /finance/transactions)
 func (con *ServerController) FetchFinanceTransactions(c *gin.Context, params api.FetchFinanceTransactionsParams) {

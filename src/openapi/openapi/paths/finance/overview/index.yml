@@ -1,0 +1,31 @@
+get:
+  operationId: fetchFinanceOverview
+  tags:
+    - finance
+  summary: Get finance overview for a month and member
+  description: Retrieve monthly summary, budget status, expense category breakdown, and the 5 most recent transactions for a member.
+  security:
+    - AccessCookie: []
+  parameters:
+    - name: month
+      in: query
+      required: true
+      description: Target month in YYYY-MM format
+      schema:
+        type: string
+      example: "2026-11"
+    - name: memberId
+      in: query
+      required: true
+      description: Finance member ID
+      schema:
+        type: integer
+        format: int64
+      example: 1
+  responses:
+    "200":
+      description: Finance overview retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/finance/overview/index.yml#/FetchFinanceOverviewResponse"
