@@ -53,3 +53,44 @@ FetchFinanceBudgetsResponse:
         - summary
   required:
     - data
+
+# ---------------------------------------------------------------------------
+# Create finance budget (POST /finance/budgets)
+# ---------------------------------------------------------------------------
+CreateFinanceBudgetRequest:
+  type: object
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      x-order: 1
+      x-go-name: MemberId
+      description: "Finance member ID"
+      example: 1
+      x-oapi-codegen-extra-tags:
+        binding: "required,validateFinanceMemberID"
+
+    month:
+      type: string
+      x-order: 2
+      x-go-name: Month
+      description: "Budget month in YYYY-MM format"
+      example: "2026-12"
+      x-oapi-codegen-extra-tags:
+        binding: "required"
+
+    monthlyLimit:
+      type: integer
+      format: int64
+      minimum: 1
+      x-order: 3
+      x-go-name: MonthlyLimit
+      description: "Monthly budget limit in VND"
+      example: 15000000
+      x-oapi-codegen-extra-tags:
+        binding: "required,min=1"
+
+  required:
+    - memberId
+    - month
+    - monthlyLimit

@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+# Update finance budget (PUT /finance/budgets/{budgetID})
+# ---------------------------------------------------------------------------
+UpdateFinanceBudgetRequest:
+  type: object
+  properties:
+    memberId:
+      type: integer
+      format: int64
+      x-order: 1
+      x-go-name: MemberId
+      description: "Finance member ID that owns the budget"
+      example: 1
+      x-oapi-codegen-extra-tags:
+        binding: "required,validateFinanceMemberID"
+
+    monthlyLimit:
+      type: integer
+      format: int64
+      minimum: 1
+      x-order: 2
+      x-go-name: MonthlyLimit
+      description: "Monthly budget limit in VND"
+      example: 15000000
+      x-oapi-codegen-extra-tags:
+        binding: "required,min=1"
+
+  required:
+    - memberId
+    - monthlyLimit

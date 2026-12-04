@@ -84,6 +84,8 @@ paths:
     $ref: "./paths/finance/transactions/:transactionID.yml"
   /finance/budgets:
     $ref: "./paths/finance/budgets/index.yml"
+  /finance/budgets/{budgetID}:
+    $ref: "./paths/finance/budgets/:budgetID.yml"
 
   # Upload file
   /uploads:
@@ -166,6 +168,10 @@ components:
       $ref: "./components/schemas/finance/transactions/:transactionID.yml#/UpdateFinanceTransactionRequest"
     FetchFinanceBudgetsResponse:
       $ref: "./components/schemas/finance/budgets/index.yml#/FetchFinanceBudgetsResponse"
+    CreateFinanceBudgetRequest:
+      $ref: "./components/schemas/finance/budgets/index.yml#/CreateFinanceBudgetRequest"
+    UpdateFinanceBudgetRequest:
+      $ref: "./components/schemas/finance/budgets/:budgetID.yml#/UpdateFinanceBudgetRequest"
     MessageOnlyResponse:
       $ref: "./components/schemas/common/message.yml#/MessageOnlyResponse"
     ValidationErrorResponse:

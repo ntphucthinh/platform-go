@@ -87,7 +87,11 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 	updateFinanceTransactionUseCase := usecase6.NewUpdateFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
 	deleteFinanceTransactionUseCase := usecase6.NewDeleteFinanceTransactionUseCase(dbInterface, financeTransactionRepository)
 	fetchFinanceBudgetsUseCase := usecase6.NewFetchFinanceBudgetsUseCase(financeQueryService)
-	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase)
+	financeBudgetRepository := repository.NewFinanceBudgetRepository(dbInterface)
+	createFinanceBudgetUseCase := usecase6.NewCreateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
+	updateFinanceBudgetUseCase := usecase6.NewUpdateFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
+	deleteFinanceBudgetUseCase := usecase6.NewDeleteFinanceBudgetUseCase(dbInterface, financeBudgetRepository)
+	financeController := controller.NewFinanceController(fetchFinanceTransactionsUseCase, createFinanceTransactionUseCase, updateFinanceTransactionUseCase, deleteFinanceTransactionUseCase, fetchFinanceBudgetsUseCase, createFinanceBudgetUseCase, updateFinanceBudgetUseCase, deleteFinanceBudgetUseCase)
 	healthController := controller.NewHealthController()
 	serverController := controller.NewServerController(userController, authController, homestayController, travelLocationController, travelMemoryController, uploadController, selectionController, itineraryController, financeController, healthController)
 	application := &Application{

@@ -944,6 +944,92 @@ paths:
       summary: Get finance budget and monthly summary
       tags:
       - finance
+    post:
+      description: Create a monthly budget for a finance member.
+      operationId: createFinanceBudget
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFinanceBudgetRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageOnlyResponse"
+          description: Finance budget created successfully
+      security:
+      - AccessCookie: []
+      summary: Create a finance budget
+      tags:
+      - finance
+  /finance/budgets/{budgetID}:
+    delete:
+      description: Soft-delete a finance budget by ID (must belong to the specified
+        memberId).
+      operationId: deleteFinanceBudget
+      parameters:
+      - example: 1
+        in: path
+        name: budgetID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+      - description: Finance member ID that owns the budget
+        example: 1
+        in: query
+        name: memberId
+        required: true
+        schema:
+          format: int64
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageOnlyResponse"
+          description: Finance budget deleted successfully
+      security:
+      - AccessCookie: []
+      summary: Delete a finance budget
+      tags:
+      - finance
+    put:
+      description: Update an existing finance budget by ID (must belong to memberId
+        in request body).
+      operationId: updateFinanceBudget
+      parameters:
+      - example: 1
+        in: path
+        name: budgetID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFinanceBudgetRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageOnlyResponse"
+          description: Finance budget updated successfully
+      security:
+      - AccessCookie: []
+      summary: Update a finance budget
+      tags:
+      - finance
   /uploads:
     delete:
       operationId: deleteUploads
@@ -2656,6 +2742,72 @@ components:
           $ref: "#/components/schemas/FetchFinanceBudgetsResponse_data"
       required:
       - data
+      type: object
+    CreateFinanceBudgetRequest:
+      example:
+        memberId: 1
+        month: 2026-12
+        monthlyLimit: 15000000
+      properties:
+        memberId:
+          description: Finance member ID
+          example: 1
+          format: int64
+          type: integer
+          x-order: 1
+          x-go-name: MemberId
+          x-oapi-codegen-extra-tags:
+            binding: "required,validateFinanceMemberID"
+        month:
+          description: Budget month in YYYY-MM format
+          example: 2026-12
+          type: string
+          x-order: 2
+          x-go-name: Month
+          x-oapi-codegen-extra-tags:
+            binding: required
+        monthlyLimit:
+          description: Monthly budget limit in VND
+          example: 15000000
+          format: int64
+          minimum: 1
+          type: integer
+          x-order: 3
+          x-go-name: MonthlyLimit
+          x-oapi-codegen-extra-tags:
+            binding: "required,min=1"
+      required:
+      - memberId
+      - month
+      - monthlyLimit
+      type: object
+    UpdateFinanceBudgetRequest:
+      example:
+        memberId: 1
+        monthlyLimit: 15000000
+      properties:
+        memberId:
+          description: Finance member ID that owns the budget
+          example: 1
+          format: int64
+          type: integer
+          x-order: 1
+          x-go-name: MemberId
+          x-oapi-codegen-extra-tags:
+            binding: "required,validateFinanceMemberID"
+        monthlyLimit:
+          description: Monthly budget limit in VND
+          example: 15000000
+          format: int64
+          minimum: 1
+          type: integer
+          x-order: 2
+          x-go-name: MonthlyLimit
+          x-oapi-codegen-extra-tags:
+            binding: "required,min=1"
+      required:
+      - memberId
+      - monthlyLimit
       type: object
     MessageOnlyResponse:
       example:

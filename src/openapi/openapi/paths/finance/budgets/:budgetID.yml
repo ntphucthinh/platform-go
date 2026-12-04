@@ -1,0 +1,62 @@
+put:
+  operationId: updateFinanceBudget
+  parameters:
+    - name: budgetID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 1
+  tags:
+    - finance
+  summary: Update a finance budget
+  description: Update an existing finance budget by ID (must belong to memberId in request body).
+  security:
+    - AccessCookie: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../../components/schemas/finance/budgets/:budgetID.yml#/UpdateFinanceBudgetRequest"
+  responses:
+    "200":
+      description: Finance budget updated successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/common/message.yml#/MessageOnlyResponse"
+delete:
+  operationId: deleteFinanceBudget
+  parameters:
+    - name: budgetID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 1
+    - name: memberId
+      in: query
+      required: true
+      description: Finance member ID that owns the budget
+      schema:
+        type: integer
+        format: int64
+      example: 1
+  tags:
+    - finance
+  summary: Delete a finance budget
+  description: Soft-delete a finance budget by ID (must belong to the specified memberId).
+  security:
+    - AccessCookie: []
+  responses:
+    "200":
+      description: Finance budget deleted successfully
+      content:
+        application/json:
+          schema:
+            $ref: "../../../components/schemas/common/message.yml#/MessageOnlyResponse"

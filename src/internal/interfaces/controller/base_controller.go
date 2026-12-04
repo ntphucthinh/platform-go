@@ -301,6 +301,24 @@ func (con *ServerController) FetchFinanceBudgets(c *gin.Context, params api.Fetc
 	con.financeController.FetchFinanceBudgets(c, params)
 }
 
+// CreateFinanceBudget creates a monthly budget for a member.
+// (POST /finance/budgets)
+func (con *ServerController) CreateFinanceBudget(c *gin.Context) {
+	con.financeController.CreateFinanceBudget(c)
+}
+
+// UpdateFinanceBudget updates an existing finance budget by ID.
+// (PUT /finance/budgets/{budgetID})
+func (con *ServerController) UpdateFinanceBudget(c *gin.Context, budgetID int64) {
+	con.financeController.UpdateFinanceBudget(c, budgetID)
+}
+
+// DeleteFinanceBudget soft-deletes a finance budget by ID.
+// (DELETE /finance/budgets/{budgetID})
+func (con *ServerController) DeleteFinanceBudget(c *gin.Context, budgetID int64, params api.DeleteFinanceBudgetParams) {
+	con.financeController.DeleteFinanceBudget(c, budgetID, params)
+}
+
 // -----------------------------------------------------------------------------
 // Health APIs (HealthController)
 // -----------------------------------------------------------------------------

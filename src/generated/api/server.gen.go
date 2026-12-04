@@ -28,6 +28,15 @@ type ServerInterface interface {
 	// Get finance budget and monthly summary
 	// (GET /finance/budgets)
 	FetchFinanceBudgets(c *gin.Context, params FetchFinanceBudgetsParams)
+	// Create a finance budget
+	// (POST /finance/budgets)
+	CreateFinanceBudget(c *gin.Context)
+	// Delete a finance budget
+	// (DELETE /finance/budgets/{budgetID})
+	DeleteFinanceBudget(c *gin.Context, budgetID int64, params DeleteFinanceBudgetParams)
+	// Update a finance budget
+	// (PUT /finance/budgets/{budgetID})
+	UpdateFinanceBudget(c *gin.Context, budgetID int64)
 	// Get finance transactions by month and member
 	// (GET /finance/transactions)
 	FetchFinanceTransactions(c *gin.Context, params FetchFinanceTransactionsParams)
@@ -241,6 +250,91 @@ func (siw *ServerInterfaceWrapper) FetchFinanceBudgets(c *gin.Context) {
 	}
 
 	siw.Handler.FetchFinanceBudgets(c, params)
+}
+
+// CreateFinanceBudget operation middleware
+func (siw *ServerInterfaceWrapper) CreateFinanceBudget(c *gin.Context) {
+
+	c.Set(AccessCookieScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateFinanceBudget(c)
+}
+
+// DeleteFinanceBudget operation middleware
+func (siw *ServerInterfaceWrapper) DeleteFinanceBudget(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "budgetID" -------------
+	var budgetID int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "budgetID", c.Param("budgetID"), &budgetID, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter budgetID: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(AccessCookieScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteFinanceBudgetParams
+
+	// ------------- Required query parameter "memberId" -------------
+
+	if paramValue := c.Query("memberId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Query argument memberId is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "memberId", c.Request.URL.Query(), &params.MemberId)
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter memberId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteFinanceBudget(c, budgetID, params)
+}
+
+// UpdateFinanceBudget operation middleware
+func (siw *ServerInterfaceWrapper) UpdateFinanceBudget(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "budgetID" -------------
+	var budgetID int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "budgetID", c.Param("budgetID"), &budgetID, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter budgetID: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(AccessCookieScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UpdateFinanceBudget(c, budgetID)
 }
 
 // FetchFinanceTransactions operation middleware
@@ -1108,6 +1202,9 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/auth/me", wrapper.Me)
 	router.POST(options.BaseURL+"/auth/refresh", wrapper.Refresh)
 	router.GET(options.BaseURL+"/finance/budgets", wrapper.FetchFinanceBudgets)
+	router.POST(options.BaseURL+"/finance/budgets", wrapper.CreateFinanceBudget)
+	router.DELETE(options.BaseURL+"/finance/budgets/:budgetID", wrapper.DeleteFinanceBudget)
+	router.PUT(options.BaseURL+"/finance/budgets/:budgetID", wrapper.UpdateFinanceBudget)
 	router.GET(options.BaseURL+"/finance/transactions", wrapper.FetchFinanceTransactions)
 	router.POST(options.BaseURL+"/finance/transactions", wrapper.CreateFinanceTransaction)
 	router.DELETE(options.BaseURL+"/finance/transactions/:transactionID", wrapper.DeleteFinanceTransaction)

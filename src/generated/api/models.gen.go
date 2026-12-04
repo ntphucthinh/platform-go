@@ -85,6 +85,18 @@ type AuthResponseData struct {
 	CsrfToken string `json:"csrfToken"`
 }
 
+// CreateFinanceBudgetRequest defines model for CreateFinanceBudgetRequest.
+type CreateFinanceBudgetRequest struct {
+	// MemberId Finance member ID
+	MemberId int64 `binding:"required,validateFinanceMemberID" json:"memberId"`
+
+	// Month Budget month in YYYY-MM format
+	Month string `binding:"required" json:"month"`
+
+	// MonthlyLimit Monthly budget limit in VND
+	MonthlyLimit int64 `binding:"required,min=1" json:"monthlyLimit"`
+}
+
 // CreateFinanceTransactionRequest defines model for CreateFinanceTransactionRequest.
 type CreateFinanceTransactionRequest struct {
 	// MemberId Finance member ID
@@ -828,6 +840,15 @@ type TravelMemoryPhotoInput struct {
 	ImagePath string `binding:"required,max=255" json:"imagePath"`
 }
 
+// UpdateFinanceBudgetRequest defines model for UpdateFinanceBudgetRequest.
+type UpdateFinanceBudgetRequest struct {
+	// MemberId Finance member ID that owns the budget
+	MemberId int64 `binding:"required,validateFinanceMemberID" json:"memberId"`
+
+	// MonthlyLimit Monthly budget limit in VND
+	MonthlyLimit int64 `binding:"required,min=1" json:"monthlyLimit"`
+}
+
 // UpdateFinanceTransactionRequest defines model for UpdateFinanceTransactionRequest.
 type UpdateFinanceTransactionRequest struct {
 	// MemberId Finance member ID that owns the transaction
@@ -1168,6 +1189,12 @@ type FetchFinanceBudgetsParams struct {
 	MemberId int64 `form:"memberId" json:"memberId"`
 }
 
+// DeleteFinanceBudgetParams defines parameters for DeleteFinanceBudget.
+type DeleteFinanceBudgetParams struct {
+	// MemberId Finance member ID that owns the budget
+	MemberId int64 `form:"memberId" json:"memberId"`
+}
+
 // FetchFinanceTransactionsParams defines parameters for FetchFinanceTransactions.
 type FetchFinanceTransactionsParams struct {
 	// YearMonth Target month in YYYY-MM format
@@ -1236,6 +1263,12 @@ type FetchTravelMemoriesParams struct {
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
+
+// CreateFinanceBudgetJSONRequestBody defines body for CreateFinanceBudget for application/json ContentType.
+type CreateFinanceBudgetJSONRequestBody = CreateFinanceBudgetRequest
+
+// UpdateFinanceBudgetJSONRequestBody defines body for UpdateFinanceBudget for application/json ContentType.
+type UpdateFinanceBudgetJSONRequestBody = UpdateFinanceBudgetRequest
 
 // CreateFinanceTransactionJSONRequestBody defines body for CreateFinanceTransaction for application/json ContentType.
 type CreateFinanceTransactionJSONRequestBody = CreateFinanceTransactionRequest
