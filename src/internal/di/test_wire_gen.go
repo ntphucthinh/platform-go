@@ -8,6 +8,7 @@ package di
 
 import (
 	"gorm.io/gorm"
+	"platform-go/internal/infrastructure/exporter"
 	"platform-go/internal/infrastructure/queryservice"
 	"platform-go/internal/infrastructure/repository"
 	"platform-go/internal/interfaces/controller"
@@ -72,7 +73,9 @@ func TestInitializeControllers(t *testing.T, db *gorm.DB) (*TestHandlerSet, erro
 	createItineraryUseCase := usecase5.NewCreateItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	updateItineraryUseCase := usecase5.NewUpdateItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
 	deleteItineraryUseCase := usecase5.NewDeleteItineraryUseCase(dbInterface, itineraryRepository, itineraryThemeRepository, itineraryDayRepository, itineraryActivityRepository)
-	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase)
+	itineraryExcelExporter := exporter.NewItineraryExcelExporter()
+	exportItineraryUseCase := usecase5.NewExportItineraryUseCase(itineraryQueryService, itineraryExcelExporter)
+	itineraryController := controller.NewItineraryController(fetchItinerariesUseCase, fetchItineraryByIDUseCase, createItineraryUseCase, updateItineraryUseCase, deleteItineraryUseCase, exportItineraryUseCase)
 	financeQueryService := queryservice.NewFinanceQueryService(db)
 	fetchFinanceOverviewUseCase := usecase6.NewFetchFinanceOverviewUseCase(financeQueryService)
 	fetchFinanceTransactionsUseCase := usecase6.NewFetchFinanceTransactionsUseCase(financeQueryService)

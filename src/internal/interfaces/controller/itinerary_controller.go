@@ -2,6 +2,7 @@ package controller
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -21,6 +22,7 @@ type ItineraryController interface {
 	CreateItinerary(c *gin.Context)
 	UpdateItinerary(c *gin.Context, itineraryID int64)
 	DeleteItinerary(c *gin.Context, itineraryID int64)
+	ExportItinerary(c *gin.Context, itineraryID int64)
 }
 
 type itineraryController struct {
@@ -29,6 +31,7 @@ type itineraryController struct {
 	createItineraryUseCase    *itineraryusecase.CreateItineraryUseCase
 	updateItineraryUseCase    *itineraryusecase.UpdateItineraryUseCase
 	deleteItineraryUseCase    *itineraryusecase.DeleteItineraryUseCase
+	exportItineraryUseCase    *itineraryusecase.ExportItineraryUseCase
 }
 
 func NewItineraryController(
@@ -37,6 +40,7 @@ func NewItineraryController(
 	createItineraryUseCase *itineraryusecase.CreateItineraryUseCase,
 	updateItineraryUseCase *itineraryusecase.UpdateItineraryUseCase,
 	deleteItineraryUseCase *itineraryusecase.DeleteItineraryUseCase,
+	exportItineraryUseCase *itineraryusecase.ExportItineraryUseCase,
 ) ItineraryController {
 	return &itineraryController{
 		fetchItinerariesUseCase:   fetchItinerariesUseCase,
@@ -44,6 +48,7 @@ func NewItineraryController(
 		createItineraryUseCase:    createItineraryUseCase,
 		updateItineraryUseCase:    updateItineraryUseCase,
 		deleteItineraryUseCase:    deleteItineraryUseCase,
+		exportItineraryUseCase:    exportItineraryUseCase,
 	}
 }
 
@@ -166,4 +171,26 @@ func (con *itineraryController) DeleteItinerary(c *gin.Context, itineraryID int6
 	}
 
 	c.JSON(http.StatusOK, res)
+}
+
+// Export itinerary to Excel
+// (GET /itineraries/{itineraryID}/export)
+func (con *itineraryController) ExportItinerary(c *gin.Context, itineraryID int64) {
+	if itineraryID <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Itinerary ID must be greater than zero"})
+		return
+	}
+
+	res, err := con.exportItineraryUseCase.Execute(c.Request.Context(), itineraryID)
+	if err != nil {
+		if errors.Is(err, itineraryusecase.ErrItineraryNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Itinerary not found"})
+			return
+		}
+		common.IsErrorWithMessage(c, err, "Failed to export itinerary")
+		return
+	}
+
+	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, res.Filename))
+	c.Data(http.StatusOK, res.ContentType, res.Content)
 }

@@ -267,6 +267,12 @@ func (con *ServerController) DeleteItinerary(c *gin.Context, itineraryID int64) 
 	con.itineraryController.DeleteItinerary(c, itineraryID)
 }
 
+// ExportItinerary exports an itinerary to an Excel (.xlsx) file.
+// (GET /itineraries/{itineraryID}/export)
+func (con *ServerController) ExportItinerary(c *gin.Context, itineraryID int64) {
+	con.itineraryController.ExportItinerary(c, itineraryID)
+}
+
 // -----------------------------------------------------------------------------
 // Finance APIs (FinanceController)
 // -----------------------------------------------------------------------------

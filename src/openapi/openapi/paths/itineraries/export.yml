@@ -1,0 +1,31 @@
+get:
+  operationId: exportItinerary
+  parameters:
+    - name: itineraryID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 1
+  tags:
+    - itineraries
+  summary: Export itinerary to Excel
+  description: Export a single itinerary with its days and activities as an Excel (.xlsx) file.
+  security:
+    - AccessCookie: []
+  responses:
+    "200":
+      description: Itinerary exported successfully
+      headers:
+        Content-Disposition:
+          description: Attachment filename for the exported Excel file
+          schema:
+            type: string
+            example: attachment; filename="itinerary-1.xlsx"
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema:
+            type: string
+            format: binary

@@ -733,6 +733,39 @@ paths:
       summary: Update an itinerary
       tags:
       - itineraries
+  /itineraries/{itineraryID}/export:
+    get:
+      description: Export a single itinerary with its days and activities as an Excel
+        (.xlsx) file.
+      operationId: exportItinerary
+      parameters:
+      - example: 1
+        in: path
+        name: itineraryID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                format: binary
+                type: string
+          description: Itinerary exported successfully
+          headers:
+            Content-Disposition:
+              description: Attachment filename for the exported Excel file
+              schema:
+                example: attachment; filename="itinerary-1.xlsx"
+                type: string
+      security:
+      - AccessCookie: []
+      summary: Export itinerary to Excel
+      tags:
+      - itineraries
   /selections/travel-locations:
     get:
       description: "Retrieve a lightweight list of travel locations (id and name)\

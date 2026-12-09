@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	"platform-go/internal/infrastructure/cloudinary"
+	infraexporter "platform-go/internal/infrastructure/exporter"
 	"platform-go/internal/infrastructure/queryservice"
 	"platform-go/internal/infrastructure/repository"
 	"platform-go/internal/infrastructure/security"
@@ -17,6 +18,7 @@ import (
 	financeusecase "platform-go/internal/usecases/finance/usecase"
 	homestayqueryservice "platform-go/internal/usecases/homestays/queryservice"
 	homestayusecase "platform-go/internal/usecases/homestays/usecase"
+	itineraryexporter "platform-go/internal/usecases/itineraries/exporter"
 	itineraryqueryservice "platform-go/internal/usecases/itineraries/queryservice"
 	itineraryusecase "platform-go/internal/usecases/itineraries/usecase"
 	selectionqueryservice "platform-go/internal/usecases/selections/queryservice"
@@ -61,7 +63,9 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		queryservice.NewItineraryQueryService,
 		queryservice.NewFinanceQueryService,
 		cloudinary.NewClient,
+		infraexporter.NewItineraryExcelExporter,
 		wire.Bind(new(uploads.AssetClient), new(*cloudinary.Client)),
+		wire.Bind(new(itineraryexporter.ItineraryExporter), new(*infraexporter.ItineraryExcelExporter)),
 		wire.Bind(new(homestayqueryservice.HomestayQueryService), new(*queryservice.HomestayQueryService)),
 		wire.Bind(new(travellocationqueryservice.TravelLocationQueryService), new(*queryservice.TravelLocationQueryService)),
 		wire.Bind(new(travelmemoryqueryservice.TravelMemoryQueryService), new(*queryservice.TravelMemoryQueryService)),
@@ -94,6 +98,7 @@ func InitializeApplication(db *gorm.DB, jwtService *security.JWTService, secureC
 		itineraryusecase.NewCreateItineraryUseCase,
 		itineraryusecase.NewUpdateItineraryUseCase,
 		itineraryusecase.NewDeleteItineraryUseCase,
+		itineraryusecase.NewExportItineraryUseCase,
 		financeusecase.NewFetchFinanceOverviewUseCase,
 		financeusecase.NewFetchFinanceTransactionsUseCase,
 		financeusecase.NewCreateFinanceTransactionUseCase,

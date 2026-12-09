@@ -85,6 +85,9 @@ type ServerInterface interface {
 	// Update an itinerary
 	// (PUT /itineraries/{itineraryID})
 	UpdateItinerary(c *gin.Context, itineraryID int64)
+	// Export itinerary to Excel
+	// (GET /itineraries/{itineraryID}/export)
+	ExportItinerary(c *gin.Context, itineraryID int64)
 	// Get finance members for selection
 	// (GET /selections/finance-members)
 	FetchSelectionFinanceMembers(c *gin.Context)
@@ -828,6 +831,32 @@ func (siw *ServerInterfaceWrapper) UpdateItinerary(c *gin.Context) {
 	siw.Handler.UpdateItinerary(c, itineraryID)
 }
 
+// ExportItinerary operation middleware
+func (siw *ServerInterfaceWrapper) ExportItinerary(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "itineraryID" -------------
+	var itineraryID int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "itineraryID", c.Param("itineraryID"), &itineraryID, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter itineraryID: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(AccessCookieScopes, []string{})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ExportItinerary(c, itineraryID)
+}
+
 // FetchSelectionFinanceMembers operation middleware
 func (siw *ServerInterfaceWrapper) FetchSelectionFinanceMembers(c *gin.Context) {
 
@@ -1274,6 +1303,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.DELETE(options.BaseURL+"/itineraries/:itineraryID", wrapper.DeleteItinerary)
 	router.GET(options.BaseURL+"/itineraries/:itineraryID", wrapper.FetchItineraryByID)
 	router.PUT(options.BaseURL+"/itineraries/:itineraryID", wrapper.UpdateItinerary)
+	router.GET(options.BaseURL+"/itineraries/:itineraryID/export", wrapper.ExportItinerary)
 	router.GET(options.BaseURL+"/selections/finance-members", wrapper.FetchSelectionFinanceMembers)
 	router.GET(options.BaseURL+"/selections/travel-locations", wrapper.FetchSelectionTravelLocations)
 	router.GET(options.BaseURL+"/selections/travel-themes", wrapper.FetchSelectionTravelThemes)

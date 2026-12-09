@@ -68,6 +68,8 @@ paths:
     $ref: "./paths/itineraries/index.yml"
   /itineraries/{itineraryID}:
     $ref: "./paths/itineraries/:itineraryID.yml"
+  /itineraries/{itineraryID}/export:
+    $ref: "./paths/itineraries/export.yml"
 
   # Selection
   /selections/travel-locations:
