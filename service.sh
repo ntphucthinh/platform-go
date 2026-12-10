@@ -5,7 +5,7 @@ SCRIPT_PATH="${SCRIPT_DIR}/service.sh"
 cd "$SCRIPT_DIR" || exit 1
 
 ACTION="${1:-restart}"
-export APP_ENV=staging
+export APP_ENV="${APP_ENV:-staging}"
 
 case "$ACTION" in
     run-loop)

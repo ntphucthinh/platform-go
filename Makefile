@@ -1,4 +1,4 @@
-.PHONY: gen db-reset migrate-up run tools deploy build-bin migrate-remote seeder-master seed-remote-master
+.PHONY: gen db-reset migrate-up run tools deploy build-bin test-ssh migrate-remote seed-remote-master
 
 build:
 	docker compose build
@@ -172,6 +172,9 @@ SSH_PORT      ?= 65333
 SSH_KEY       ?=
 REMOTE_GO_DIR ?= ~/platform-api
 GO_BIN_NAME   ?= server
+GOOS          ?= linux
+GOARCH        ?= amd64
+APP_ENV       ?= staging
 GO_BIN        := bin/$(GO_BIN_NAME)
 
 SSH_KEY_OPT   := $(if $(SSH_KEY),-i $(SSH_KEY),)
@@ -183,10 +186,10 @@ test-ssh:
 
 build-bin:
 	@echo "------------------------------------------------------------------------"
-	@echo "===> Compile Go binary cho Linux amd64 (platform-go)..."
+	@echo "===> Compile Go binary cho $(GOOS)/$(GOARCH) (platform-go)..."
 	@echo "------------------------------------------------------------------------"
 	@mkdir -p bin
-	@cd src && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o ../bin/$(GO_BIN_NAME) ./cmd/server
+	@cd src && CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags="-w -s" -o ../bin/$(GO_BIN_NAME) ./cmd/server
 	@chmod +x $(GO_BIN)
 	@echo "===> Hoàn tất build Go binary: $(GO_BIN)"
 
@@ -194,30 +197,24 @@ deploy: build-bin
 	@echo "------------------------------------------------------------------------"
 	@echo "===> Deploying Go Backend lên $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)..."
 	@echo "------------------------------------------------------------------------"
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "mkdir -p $(REMOTE_GO_DIR)/db"
-	@echo "Dừng server cũ trước khi cập nhật binary..."
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "test -f $(REMOTE_GO_DIR)/service.sh && bash $(REMOTE_GO_DIR)/service.sh stop" || true
-	@echo "Copying Go binary..."
-	@scp $(SSH_KEY_OPT) -P $(SSH_PORT) $(GO_BIN) $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/$(GO_BIN_NAME).new
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "mv -f $(REMOTE_GO_DIR)/$(GO_BIN_NAME).new $(REMOTE_GO_DIR)/$(GO_BIN_NAME) && chmod +x $(REMOTE_GO_DIR)/$(GO_BIN_NAME)"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "mkdir -p $(REMOTE_GO_DIR)/db"
+	echo "Uploading binary and deployment files..."
+	scp $(SSH_KEY_OPT) -P $(SSH_PORT) $(GO_BIN) $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/$(GO_BIN_NAME).new
 	@if [ -d "src/db/migrations" ]; then \
-		echo "Copying database migrations..."; \
 		scp $(SSH_KEY_OPT) -P $(SSH_PORT) -r src/db/migrations $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/db/; \
 	fi
-	@echo "Syncing service.sh..."
-	@scp $(SSH_KEY_OPT) -P $(SSH_PORT) service.sh $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/service.sh
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "chmod +x $(REMOTE_GO_DIR)/service.sh"
-	@echo "Kiểm tra file .env trên server..."
-	@if [ -f "src/.env.staging" ]; then \
+	scp $(SSH_KEY_OPT) -P $(SSH_PORT) service.sh $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/service.sh
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "chmod +x $(REMOTE_GO_DIR)/service.sh"
+	@if [ -f "src/.env.$(APP_ENV)" ]; then \
 		$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "test -f $(REMOTE_GO_DIR)/.env" || \
-		(echo "Khởi tạo $(REMOTE_GO_DIR)/.env từ .env.staging..." && scp $(SSH_KEY_OPT) -P $(SSH_PORT) src/.env.staging $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/.env); \
+		scp $(SSH_KEY_OPT) -P $(SSH_PORT) "src/.env.$(APP_ENV)" $(SSH_USER)@$(SSH_HOST):$(REMOTE_GO_DIR)/.env; \
 	fi
-	@echo "Chạy Database Migrations trên server..."
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "bash $(REMOTE_GO_DIR)/service.sh migrate" || true
-	@echo "Chạy Seeder Master Data trên server..."
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "bash $(REMOTE_GO_DIR)/service.sh seed-master" || true
-	@echo "Starting backend trên server..."
-	@$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "bash $(REMOTE_GO_DIR)/service.sh restart" || true
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "test -f $(REMOTE_GO_DIR)/.env"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "if [ -f $(REMOTE_GO_DIR)/$(GO_BIN_NAME) ]; then cp -p $(REMOTE_GO_DIR)/$(GO_BIN_NAME) $(REMOTE_GO_DIR)/$(GO_BIN_NAME).previous; fi && mv -f $(REMOTE_GO_DIR)/$(GO_BIN_NAME).new $(REMOTE_GO_DIR)/$(GO_BIN_NAME) && chmod +x $(REMOTE_GO_DIR)/$(GO_BIN_NAME)"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "APP_ENV='$(APP_ENV)' bash $(REMOTE_GO_DIR)/service.sh migrate"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "APP_ENV='$(APP_ENV)' bash $(REMOTE_GO_DIR)/service.sh seed-master"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "APP_ENV='$(APP_ENV)' bash $(REMOTE_GO_DIR)/service.sh restart"
+	$(SSH_CMD) $(SSH_USER)@$(SSH_HOST) "PORT=\$$(grep -E '^PORT=' $(REMOTE_GO_DIR)/.env | cut -d '=' -f2- | tr -d ' \\\"\\r\\n'); test -n \"\$$PORT\" || PORT=8080; for attempt in 1 2 3 4 5 6 7 8 9 10; do if curl -fsS --max-time 3 http://127.0.0.1:\$$PORT/health >/dev/null; then exit 0; fi; sleep 2; done; echo 'Health check failed' >&2; if [ -f $(REMOTE_GO_DIR)/$(GO_BIN_NAME).previous ]; then cp -p $(REMOTE_GO_DIR)/$(GO_BIN_NAME).previous $(REMOTE_GO_DIR)/$(GO_BIN_NAME); APP_ENV='$(APP_ENV)' bash $(REMOTE_GO_DIR)/service.sh restart; fi; exit 1"
 	@echo "===> Deploy Go Backend thành công!"
 
 migrate-remote:
