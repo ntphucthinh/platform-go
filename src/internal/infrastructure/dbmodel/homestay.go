@@ -8,8 +8,8 @@ type Homestay struct {
 	Address       string         `gorm:"type:text;not null"`
 	Description   *string        `gorm:"type:text"`
 	GoogleMapsURL *string        `gorm:"column:google_maps_url;type:text"`
-	CreatedAt     time.Time      `gorm:"default:CURRENT_TIMESTAMP"`
-	UpdatedAt     time.Time      `gorm:"default:CURRENT_TIMESTAMP;autoUpdateLine"`
+	CreatedAt     time.Time      `gorm:"type:timestamp;default:CURRENT_TIMESTAMP"`
+	UpdatedAt     time.Time      `gorm:"type:timestamp;default:CURRENT_TIMESTAMP;autoUpdateTime"`
 	Rooms         []HomestayRoom `gorm:"foreignKey:HomestayID"`
 }
 
@@ -25,8 +25,8 @@ type HomestayRoom struct {
 	PriceAmount *float64        `gorm:"column:price_amount;type:decimal(15,2)"`
 	PriceUnit   *string         `gorm:"column:price_unit;size:50"`
 	SortOrder   int32           `gorm:"column:sort_order;default:0"`
-	CreatedAt   time.Time       `gorm:"default:CURRENT_TIMESTAMP"`
-	UpdatedAt   time.Time       `gorm:"default:CURRENT_TIMESTAMP;autoUpdateLine"`
+	CreatedAt   time.Time       `gorm:"type:timestamp;default:CURRENT_TIMESTAMP"`
+	UpdatedAt   time.Time       `gorm:"type:timestamp;default:CURRENT_TIMESTAMP;autoUpdateTime"`
 	Images      []HomestayImage `gorm:"foreignKey:RoomID"`
 }
 
@@ -40,8 +40,8 @@ type HomestayImage struct {
 	ImagePath string    `gorm:"column:image_path;type:text;not null"`
 	SortOrder int32     `gorm:"column:sort_order;default:0"`
 	IsCover   bool      `gorm:"column:is_cover;default:false"`
-	CreatedAt time.Time `gorm:"default:CURRENT_TIMESTAMP"`
-	UpdatedAt time.Time `gorm:"default:CURRENT_TIMESTAMP;autoUpdateLine"`
+	CreatedAt time.Time `gorm:"type:timestamp;default:CURRENT_TIMESTAMP"`
+	UpdatedAt time.Time `gorm:"type:timestamp;default:CURRENT_TIMESTAMP;autoUpdateTime"`
 }
 
 func (HomestayImage) TableName() string {

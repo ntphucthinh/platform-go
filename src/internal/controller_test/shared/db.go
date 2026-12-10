@@ -98,7 +98,9 @@ func SetupTestDB(t *testing.T) *gorm.DB {
 		&dbmodel.FinanceTransaction{},
 	} {
 		if !migrator.HasTable(model) {
-			_ = db.AutoMigrate(model)
+			if err := db.AutoMigrate(model); err != nil {
+				t.Fatalf("failed to create test table for %T: %v", model, err)
+			}
 		}
 	}
 

@@ -1,4 +1,4 @@
-.PHONY: gen db-reset migrate-up run tools deploy build-bin test-ssh migrate-remote seed-remote-master
+.PHONY: gen db-reset migrate-up run tools deploy build-bin test test-reset-db test-ssh migrate-remote seed-remote-master
 
 build:
 	docker compose build
@@ -131,8 +131,8 @@ seeder-master:
 	fi
 
 #--------------------- test & test-db start
-test:
-	docker compose exec platform-api go test -v ./...
+test: test-reset-db
+	docker compose exec platform-api go test -v -count=1 ./...
 
 test-controller:
 	@if [ -z "$(controller)" ]; then \

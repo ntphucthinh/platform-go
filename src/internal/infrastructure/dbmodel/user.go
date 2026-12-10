@@ -13,8 +13,8 @@ type User struct {
 	PasswordHash *string   `gorm:"size:255"`
 	AccountType  string    `gorm:"size:50;not null;default:admin"`
 	Active       bool      `gorm:"not null;default:true"`
-	CreatedAt    time.Time `gorm:"default:CURRENT_TIMESTAMP"`
-	UpdatedAt    time.Time `gorm:"default:CURRENT_TIMESTAMP;autoUpdateLine"`
+	CreatedAt    time.Time `gorm:"type:timestamp;default:CURRENT_TIMESTAMP"`
+	UpdatedAt    time.Time `gorm:"type:timestamp;default:CURRENT_TIMESTAMP;autoUpdateTime"`
 }
 
 func (u *User) ToDomain() user.User {
