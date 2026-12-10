@@ -1,7 +1,6 @@
 package cloudinary
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
@@ -54,29 +53,29 @@ func (c *Client) Upload(ctx context.Context, request uploads.UploadRequest) (upl
 		return uploads.UploadResult{}, err
 	}
 	params := map[string]string{"folder": folder, "public_id": request.PublicID, "timestamp": timestamp}
-	body := &bytes.Buffer{}
-	writer := multipart.NewWriter(body)
-	for key, value := range params {
-		_ = writer.WriteField(key, value)
-	}
-	_ = writer.WriteField("api_key", c.apiKey)
-	_ = writer.WriteField("signature", c.sign(params))
-	part, err := writer.CreateFormFile("file", request.PublicID)
-	if err != nil {
-		return uploads.UploadResult{}, err
-	}
-	if _, err := io.Copy(part, request.Reader); err != nil {
-		return uploads.UploadResult{}, err
-	}
-	if err := writer.Close(); err != nil {
-		return uploads.UploadResult{}, err
-	}
+	bodyReader, bodyWriter := io.Pipe()
+	multipartWriter := multipart.NewWriter(bodyWriter)
+	writeErr := make(chan error, 1)
+	go func() {
+		err := writeMultipartUpload(multipartWriter, request, params, c.apiKey, c.sign(params))
+		if err != nil {
+			_ = bodyWriter.CloseWithError(err)
+		} else {
+			_ = bodyWriter.Close()
+		}
+		writeErr <- err
+	}()
 
-	response, err := c.do(ctx, http.MethodPost, c.endpoint(request.ResourceType, "upload"), body, writer.FormDataContentType())
+	response, err := c.do(ctx, http.MethodPost, c.endpoint(request.ResourceType, "upload"), bodyReader, multipartWriter.FormDataContentType())
 	if err != nil {
+		_ = bodyReader.CloseWithError(err)
+		<-writeErr
 		return uploads.UploadResult{}, err
 	}
 	defer response.Body.Close()
+	if err := <-writeErr; err != nil {
+		return uploads.UploadResult{}, err
+	}
 	var payload struct {
 		SecureURL string `json:"secure_url"`
 		Error     struct {
@@ -93,6 +92,39 @@ func (c *Client) Upload(ctx context.Context, request uploads.UploadRequest) (upl
 		return uploads.UploadResult{}, errors.New("cloudinary returned no secure URL")
 	}
 	return uploads.UploadResult{URL: payload.SecureURL}, nil
+}
+
+func writeMultipartUpload(
+	writer *multipart.Writer,
+	request uploads.UploadRequest,
+	params map[string]string,
+	apiKey string,
+	signature string,
+) error {
+	for key, value := range params {
+		if err := writer.WriteField(key, value); err != nil {
+			_ = writer.Close()
+			return err
+		}
+	}
+	if err := writer.WriteField("api_key", apiKey); err != nil {
+		_ = writer.Close()
+		return err
+	}
+	if err := writer.WriteField("signature", signature); err != nil {
+		_ = writer.Close()
+		return err
+	}
+	part, err := writer.CreateFormFile("file", request.PublicID)
+	if err != nil {
+		_ = writer.Close()
+		return err
+	}
+	if _, err := io.Copy(part, request.Reader); err != nil {
+		_ = writer.Close()
+		return err
+	}
+	return writer.Close()
 }
 
 func (c *Client) Delete(ctx context.Context, request uploads.DeleteRequest) error {
