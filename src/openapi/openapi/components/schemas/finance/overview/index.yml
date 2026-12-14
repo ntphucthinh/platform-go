@@ -84,7 +84,41 @@ FetchFinanceOverviewResponse:
               - category
               - totalAmount
               - transactionCount
-        recentTransactions:
+        recentIncome:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                $ref: "../../enum/finance_transaction_type.yml#/FinanceTransactionType"
+              amount:
+                type: integer
+                format: int64
+                description: "Transaction amount in VND"
+                example: 45000
+              category:
+                $ref: "../../enum/finance_transaction_category.yml#/FinanceTransactionCategory"
+              note:
+                type: string
+                nullable: true
+                description: "Transaction note"
+                example: "Thưởng doanh thu"
+              date:
+                type: string
+                description: "Transaction date (YYYY-MM-DD)"
+                example: "2026-11-26"
+              createdAt:
+                type: string
+                description: "Creation timestamp (RFC3339)"
+                example: "2026-11-26T09:15:00+07:00"
+            required:
+              - type
+              - amount
+              - category
+              - note
+              - date
+              - createdAt
+        recentExpense:
           type: array
           items:
             type: object
@@ -123,6 +157,7 @@ FetchFinanceOverviewResponse:
         - summary
         - budget
         - categoryBreakdown
-        - recentTransactions
+        - recentIncome
+        - recentExpense
   required:
     - data

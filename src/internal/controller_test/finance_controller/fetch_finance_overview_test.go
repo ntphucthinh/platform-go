@@ -31,7 +31,7 @@ func TestFinanceController_FetchFinanceOverview(t *testing.T) {
 			WithMonthlyLimit(15000000).
 			MustInsert(shared.TestDB)
 
-		// Create 6 transactions in 2026-11 for member1 (to test top-5 limit on recentTransactions)
+		// Create transactions in 2026-11 for member1 (to test independent top-5 limits by type)
 		factory.NewFinanceTransactionFactory().
 			WithMemberID(member1.ID).
 			WithType("income").
@@ -105,7 +105,7 @@ func TestFinanceController_FetchFinanceOverview(t *testing.T) {
 			WithTransactionDate(time.Date(2026, 11, 28, 0, 0, 0, 0, time.UTC)).
 			MustInsert(shared.TestDB)
 
-		// Another month's transaction for member1 (must be excluded from both summary and recentTransactions)
+		// Another month's transaction for member1 (must be excluded from summary and both recent lists)
 		factory.NewFinanceTransactionFactory().
 			WithMemberID(member1.ID).
 			WithType("expense").
@@ -149,15 +149,18 @@ func TestFinanceController_FetchFinanceOverview(t *testing.T) {
 		assert.Equal(t, int64(3850000), res.Data.CategoryBreakdown[1].TotalAmount)
 		assert.Equal(t, 1, res.Data.CategoryBreakdown[1].TransactionCount)
 
-		// Recent transactions: top 5 ordered by transaction_date DESC
-		require.Len(t, res.Data.RecentTransactions, 5)
-		assert.Equal(t, "2026-11-26", res.Data.RecentTransactions[0].Date)
-		assert.Equal(t, int64(1740000), res.Data.RecentTransactions[0].Amount)
-		assert.Equal(t, "2026-11-20", res.Data.RecentTransactions[1].Date)
-		assert.Equal(t, "2026-11-15", res.Data.RecentTransactions[2].Date)
-		assert.Equal(t, "2026-11-10", res.Data.RecentTransactions[3].Date)
-		assert.Equal(t, "2026-11-05", res.Data.RecentTransactions[4].Date)
-		_, parseErr := time.Parse(time.RFC3339, res.Data.RecentTransactions[0].CreatedAt)
+		// Recent income and expense are independently limited to 5, newest first.
+		require.Len(t, res.Data.RecentIncome, 1)
+		assert.Equal(t, "2026-11-01", res.Data.RecentIncome[0].Date)
+		assert.Equal(t, int64(32200000), res.Data.RecentIncome[0].Amount)
+		require.Len(t, res.Data.RecentExpense, 5)
+		assert.Equal(t, "2026-11-26", res.Data.RecentExpense[0].Date)
+		assert.Equal(t, int64(1740000), res.Data.RecentExpense[0].Amount)
+		assert.Equal(t, "2026-11-20", res.Data.RecentExpense[1].Date)
+		assert.Equal(t, "2026-11-15", res.Data.RecentExpense[2].Date)
+		assert.Equal(t, "2026-11-10", res.Data.RecentExpense[3].Date)
+		assert.Equal(t, "2026-11-05", res.Data.RecentExpense[4].Date)
+		_, parseErr := time.Parse(time.RFC3339, res.Data.RecentExpense[0].CreatedAt)
 		assert.NoError(t, parseErr)
 	})
 
@@ -177,7 +180,8 @@ func TestFinanceController_FetchFinanceOverview(t *testing.T) {
 		assert.Contains(t, raw, `"monthlyLimit":null`)
 		assert.Contains(t, raw, `"remainingAmount":null`)
 		assert.Contains(t, raw, `"categoryBreakdown":[]`)
-		assert.Contains(t, raw, `"recentTransactions":[]`)
+		assert.Contains(t, raw, `"recentIncome":[]`)
+		assert.Contains(t, raw, `"recentExpense":[]`)
 
 		var res api.FetchFinanceOverviewResponse
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &res))

@@ -142,6 +142,7 @@ func (qs *FinanceQueryService) FetchRecentTransactionsByMonthAndMember(
 	startDate time.Time,
 	endDateExclusive time.Time,
 	memberID int64,
+	transactionType string,
 	limit int,
 ) ([]qsdto.FinanceRecentTransactionDto, error) {
 	var results []qsdto.FinanceRecentTransactionDto
@@ -149,6 +150,7 @@ func (qs *FinanceQueryService) FetchRecentTransactionsByMonthAndMember(
 		Model(&dbmodel.FinanceTransaction{}).
 		Select("type, amount, category, note, transaction_date, created_at").
 		Where("member_id = ?", memberID).
+		Where("type = ?", transactionType).
 		Where(
 			"transaction_date >= ? AND transaction_date < ?",
 			startDate.Format(time.DateOnly),

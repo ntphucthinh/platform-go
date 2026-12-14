@@ -5,10 +5,35 @@ import (
 	"time"
 
 	api "platform-go/generated/api"
+	"platform-go/internal/infrastructure/qsdto"
 	financequeryservice "platform-go/internal/usecases/finance/queryservice"
 )
 
 const recentTransactionsLimit = 5
+
+type recentTransactionItem struct {
+	Amount    int64
+	Category  api.FinanceTransactionCategory
+	CreatedAt string
+	Date      string
+	Note      *string
+	Type      api.FinanceTransactionType
+}
+
+func mapRecentTransactions(rows []qsdto.FinanceRecentTransactionDto) []recentTransactionItem {
+	items := make([]recentTransactionItem, len(rows))
+	for i, row := range rows {
+		items[i] = recentTransactionItem{
+			Type:      api.FinanceTransactionType(row.Type),
+			Amount:    int64(row.Amount),
+			Category:  api.FinanceTransactionCategory(row.Category),
+			Note:      row.Note,
+			Date:      row.TransactionDate.Format(time.DateOnly),
+			CreatedAt: row.CreatedAt.UTC().Format(time.RFC3339),
+		}
+	}
+	return items
+}
 
 type FetchFinanceOverviewUseCase struct {
 	queryService financequeryservice.FinanceQueryService
@@ -48,7 +73,11 @@ func (uc *FetchFinanceOverviewUseCase) Execute(
 		return nil, err
 	}
 
-	recentRows, err := uc.queryService.FetchRecentTransactionsByMonthAndMember(ctx, monthStart, nextMonth, memberID, recentTransactionsLimit)
+	recentIncomeRows, err := uc.queryService.FetchRecentTransactionsByMonthAndMember(ctx, monthStart, nextMonth, memberID, "income", recentTransactionsLimit)
+	if err != nil {
+		return nil, err
+	}
+	recentExpenseRows, err := uc.queryService.FetchRecentTransactionsByMonthAndMember(ctx, monthStart, nextMonth, memberID, "expense", recentTransactionsLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -76,16 +105,15 @@ func (uc *FetchFinanceOverviewUseCase) Execute(
 		}
 	}
 
-	recentTransactions := make([]api.FetchFinanceOverviewResponseDataRecentTransactionsInner, len(recentRows))
-	for i, row := range recentRows {
-		recentTransactions[i] = api.FetchFinanceOverviewResponseDataRecentTransactionsInner{
-			Type:      api.FinanceTransactionType(row.Type),
-			Amount:    int64(row.Amount),
-			Category:  api.FinanceTransactionCategory(row.Category),
-			Note:      row.Note,
-			Date:      row.TransactionDate.Format(time.DateOnly),
-			CreatedAt: row.CreatedAt.UTC().Format(time.RFC3339),
-		}
+	recentIncomeItems := mapRecentTransactions(recentIncomeRows)
+	recentIncome := make([]api.FetchFinanceOverviewResponseDataRecentIncomeInner, len(recentIncomeItems))
+	for i, item := range recentIncomeItems {
+		recentIncome[i] = api.FetchFinanceOverviewResponseDataRecentIncomeInner(item)
+	}
+	recentExpenseItems := mapRecentTransactions(recentExpenseRows)
+	recentExpense := make([]api.FetchFinanceOverviewResponseDataRecentExpenseInner, len(recentExpenseItems))
+	for i, item := range recentExpenseItems {
+		recentExpense[i] = api.FetchFinanceOverviewResponseDataRecentExpenseInner(item)
 	}
 
 	return &api.FetchFinanceOverviewResponse{
@@ -97,9 +125,10 @@ func (uc *FetchFinanceOverviewUseCase) Execute(
 				NetBalance:       summaryDto.TotalIncome - summaryDto.TotalExpense,
 				TransactionCount: summaryDto.TransactionCount,
 			},
-			Budget:             budget,
-			CategoryBreakdown:  categoryBreakdown,
-			RecentTransactions: recentTransactions,
+			Budget:            budget,
+			CategoryBreakdown: categoryBreakdown,
+			RecentIncome:      recentIncome,
+			RecentExpense:     recentExpense,
 		},
 	}, nil
 }

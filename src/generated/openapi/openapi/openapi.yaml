@@ -2637,14 +2637,27 @@ components:
           - category: food
             totalAmount: 4040000
             transactionCount: 6
-          recentTransactions:
+          recentIncome:
           - type: expense
+            amount: 45000
+            category: null
+            note: Thưởng doanh thu
+            date: 2026-11-26
+            createdAt: 2026-11-26T09:15:00+07:00
+          - type: expense
+            amount: 45000
+            category: null
+            note: Thưởng doanh thu
+            date: 2026-11-26
+            createdAt: 2026-11-26T09:15:00+07:00
+          recentExpense:
+          - type: null
             amount: 45000
             category: null
             note: Cà phê muối cùng đồng nghiệp
             date: 2026-11-26
             createdAt: 2026-11-26T09:15:00+07:00
-          - type: expense
+          - type: null
             amount: 45000
             category: null
             note: Cà phê muối cùng đồng nghiệp
@@ -5451,9 +5464,48 @@ components:
       - totalAmount
       - transactionCount
       type: object
-    FetchFinanceOverviewResponse_data_recentTransactions_inner:
+    FetchFinanceOverviewResponse_data_recentIncome_inner:
       example:
         type: expense
+        amount: 45000
+        category: null
+        note: Thưởng doanh thu
+        date: 2026-11-26
+        createdAt: 2026-11-26T09:15:00+07:00
+      properties:
+        type:
+          $ref: "#/components/schemas/FinanceTransactionType"
+        amount:
+          description: Transaction amount in VND
+          example: 45000
+          format: int64
+          type: integer
+        category:
+          $ref: "#/components/schemas/FinanceTransactionCategory"
+        note:
+          description: Transaction note
+          example: Thưởng doanh thu
+          nullable: true
+          type: string
+        date:
+          description: Transaction date (YYYY-MM-DD)
+          example: 2026-11-26
+          type: string
+        createdAt:
+          description: Creation timestamp (RFC3339)
+          example: 2026-11-26T09:15:00+07:00
+          type: string
+      required:
+      - amount
+      - category
+      - createdAt
+      - date
+      - note
+      - type
+      type: object
+    FetchFinanceOverviewResponse_data_recentExpense_inner:
+      example:
+        type: null
         amount: 45000
         category: null
         note: Cà phê muối cùng đồng nghiệp
@@ -5510,14 +5562,27 @@ components:
         - category: food
           totalAmount: 4040000
           transactionCount: 6
-        recentTransactions:
+        recentIncome:
         - type: expense
+          amount: 45000
+          category: null
+          note: Thưởng doanh thu
+          date: 2026-11-26
+          createdAt: 2026-11-26T09:15:00+07:00
+        - type: expense
+          amount: 45000
+          category: null
+          note: Thưởng doanh thu
+          date: 2026-11-26
+          createdAt: 2026-11-26T09:15:00+07:00
+        recentExpense:
+        - type: null
           amount: 45000
           category: null
           note: Cà phê muối cùng đồng nghiệp
           date: 2026-11-26
           createdAt: 2026-11-26T09:15:00+07:00
-        - type: expense
+        - type: null
           amount: 45000
           category: null
           note: Cà phê muối cùng đồng nghiệp
@@ -5536,15 +5601,20 @@ components:
           items:
             $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_categoryBreakdown_inner"
           type: array
-        recentTransactions:
+        recentIncome:
           items:
-            $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_recentTransactions_inner"
+            $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_recentIncome_inner"
+          type: array
+        recentExpense:
+          items:
+            $ref: "#/components/schemas/FetchFinanceOverviewResponse_data_recentExpense_inner"
           type: array
       required:
       - budget
       - categoryBreakdown
       - month
-      - recentTransactions
+      - recentExpense
+      - recentIncome
       - summary
       type: object
     FetchFinanceTransactionsResponse_data_monthlyStats:

@@ -382,9 +382,10 @@ type FetchFinanceOverviewResponseData struct {
 	CategoryBreakdown []FetchFinanceOverviewResponseDataCategoryBreakdownInner `json:"categoryBreakdown"`
 
 	// Month Target month in YYYY-MM format
-	Month              string                                                    `json:"month"`
-	RecentTransactions []FetchFinanceOverviewResponseDataRecentTransactionsInner `json:"recentTransactions"`
-	Summary            FetchFinanceOverviewResponseDataSummary                   `json:"summary"`
+	Month         string                                               `json:"month"`
+	RecentExpense []FetchFinanceOverviewResponseDataRecentExpenseInner `json:"recentExpense"`
+	RecentIncome  []FetchFinanceOverviewResponseDataRecentIncomeInner  `json:"recentIncome"`
+	Summary       FetchFinanceOverviewResponseDataSummary              `json:"summary"`
 }
 
 // FetchFinanceOverviewResponseDataBudget defines model for FetchFinanceOverviewResponse_data_budget.
@@ -425,8 +426,42 @@ type FetchFinanceOverviewResponseDataCategoryBreakdownInner struct {
 	TransactionCount int `json:"transactionCount"`
 }
 
-// FetchFinanceOverviewResponseDataRecentTransactionsInner defines model for FetchFinanceOverviewResponse_data_recentTransactions_inner.
-type FetchFinanceOverviewResponseDataRecentTransactionsInner struct {
+// FetchFinanceOverviewResponseDataRecentExpenseInner defines model for FetchFinanceOverviewResponse_data_recentExpense_inner.
+type FetchFinanceOverviewResponseDataRecentExpenseInner struct {
+	// Amount Transaction amount in VND
+	Amount int64 `json:"amount"`
+
+	// Category Danh mục giao dịch:
+	// - food: Ăn uống
+	// - shopping: Mua sắm
+	// - utilities: Tiện ích
+	// - healthcare: Chăm sóc sức khỏe
+	// - entertainment: Giải trí
+	// - transport: Di chuyển
+	// - other_expense: Chi phí khác
+	// - salary: Lương
+	// - bonus: Thưởng
+	// - investment: Đầu tư
+	// - other_income: Thu nhập khác
+	Category FinanceTransactionCategory `json:"category"`
+
+	// CreatedAt Creation timestamp (RFC3339)
+	CreatedAt string `json:"createdAt"`
+
+	// Date Transaction date (YYYY-MM-DD)
+	Date string `json:"date"`
+
+	// Note Transaction note
+	Note *string `json:"note"`
+
+	// Type Loại giao dịch:
+	// - expense: Chi tiêu
+	// - income: Thu nhập
+	Type FinanceTransactionType `json:"type"`
+}
+
+// FetchFinanceOverviewResponseDataRecentIncomeInner defines model for FetchFinanceOverviewResponse_data_recentIncome_inner.
+type FetchFinanceOverviewResponseDataRecentIncomeInner struct {
 	// Amount Transaction amount in VND
 	Amount int64 `json:"amount"`
 
